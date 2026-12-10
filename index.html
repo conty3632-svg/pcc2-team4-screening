@@ -10,22 +10,34 @@
   <style>
     body {
       font-family: 'Sarabun', sans-serif;
-      background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 28%, #f1f5f9 100%);
+      background: radial-gradient(circle at top right, #ccfbf1 0%, transparent 32%),
+                  radial-gradient(circle at top left, #e0e7ff 0%, transparent 30%),
+                  linear-gradient(180deg, #f0fdfa 0%, #f8fafc 38%, #eef2f6 100%);
       color: #0f172a;
     }
     .font-heading { font-family: 'Prompt', 'Sarabun', sans-serif; }
     .glass-pill {
       background: rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
     .tab-btn {
-      transition: all 0.2s ease;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, #0f766e 0%, #0891b2 100%);
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 60%, #4f46e5 100%);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.32);
+      transform: translateY(-1px);
+    }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
     .badge {
       display: inline-flex;
@@ -313,10 +325,10 @@
     </div>
 
     <!-- แถบหัวระบบ -->
-    <header class="no-print bg-gradient-to-r from-teal-800 via-cyan-800 to-indigo-800 text-white shadow-lg sticky top-0 z-30">
+    <header class="no-print bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-800 text-white shadow-xl sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl glass-pill flex items-center justify-center text-2xl shrink-0">🏥</div>
+          <div class="w-11 h-11 rounded-2xl glass-pill flex items-center justify-center text-2xl shrink-0 shadow-md">🏥</div>
           <div>
             <h1 class="font-heading text-base md:text-lg font-bold leading-tight">
               ระบบติดตามคัดกรอง X-ray ปอด & ไวรัสตับอักเสบ B-C
@@ -451,37 +463,35 @@
         <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-heading font-bold text-teal-800">🖨️ เลือกรายชื่อรายคนเพื่อพิมพ์แบบคัดกรอง A4 (PDF / Word .doc)</h2>
+              <h2 class="font-heading font-bold text-teal-800">🖨️ พิมพ์ใบรายชื่อ & แบบฟอร์มคัดกรอง A4 (PDF / Word)</h2>
               <p class="text-xs text-slate-500">ติ๊กเลือกรายชื่อที่ต้องการพิมพ์ด้านล่าง แล้วสลับดูตัวอย่างใบ X-ray ปอด, ใบไวรัสตับ B/C หรือใบรายชื่อแจก อสม.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span id="selectedCountPill" class="badge bg-teal-100 text-teal-800 px-3 py-1.5">เลือกแล้ว 0 คน</span>
-              <button onclick="downloadCurrentAsWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📘 ดาวน์โหลด Word (.doc)</button>
-              <button onclick="window.print()" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🖨️ พิมพ์ / บันทึก PDF</button>
+              <span id="selectedCountPill" class="text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-xl">เลือกแล้ว 0 คน</span>
+              <button onclick="downloadCurrentAsWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📘 โหลด Word (.doc)</button>
+              <button onclick="window.print()" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🖨️ พิมพ์ / PDF</button>
               <button onclick="exportPrintCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📊 ส่งออก CSV</button>
             </div>
           </div>
 
-          <!-- ปุ่มสลับประเภทเอกสาร A4 -->
-          <div class="flex flex-wrap gap-2 pt-1">
+          <div class="flex flex-wrap gap-2">
             <button id="doc-btn-xray" onclick="setDocMode('xray')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-white shadow-sm cursor-pointer">🫁 แบบฟอร์มส่ง X-ray ปอด (TB)</button>
             <button id="doc-btn-hep" onclick="setDocMode('hep')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🩸 แบบคัดกรองไวรัสตับ B-C</button>
             <button id="doc-btn-roster" onclick="setDocMode('roster')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📋 ใบรายชื่อแจก อสม. (แนวนอน)</button>
           </div>
 
-          <!-- ตัวกรองและตั้งค่าหัวแบบฟอร์ม -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">กรองตามชุมชน</label>
-              <select id="printCommunity" onchange="renderPrintSelectorTable(true); refreshActivePreview();" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
+              <select id="printCommunity" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">กรองกลุ่มสิทธิ</label>
-              <select id="printType" onchange="renderPrintSelectorTable(true); refreshActivePreview();" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
+              <select id="printType" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
                 <option value="ALL">ทั้งหมดในชุมชน (TB + ตับ B-C)</option>
-                <option value="ทั้ง X-ray ปอด + ตับ B-C">★ เฉพาะผู้มีสิทธิคู่ (X-ray + ตับ B-C)</option>
-                <option value="HAS_TB">ผู้มีสิทธิ X-ray ปอดทั้งหมด</option>
-                <option value="HAS_HEP">ผู้มีสิทธิ ตับ B-C ทั้งหมด</option>
+                <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray ปอด + ตับ B-C</option>
+                <option value="HAS_TB">มีสิทธิ X-ray ปอด (TB)</option>
+                <option value="HAS_HEP">มีสิทธิตรวจตับ B-C</option>
                 <option value="HEPB_SUCCESS">เฉพาะ ตับ B (Success)</option>
               </select>
             </div>
@@ -489,13 +499,20 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">ค้นหาชื่อ / CID / อสม.</label>
               <input id="printQuickSearch" type="text" oninput="renderPrintSelectorTable(true)" placeholder="พิมพ์ชื่อ หรือ CID เพื่อติ๊กเลือก..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อหน่วยงานบนหัวแบบฟอร์ม</label>
               <input id="printUnitName" type="text" value="ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4" oninput="refreshActivePreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรองบนแบบฟอร์ม</label>
-              <input id="printApptDateInput" type="date" onchange="refreshActivePreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรองบนแบบฟอร์ม (วัน/เดือน/ปี พ.ศ.)</label>
+              <div class="relative flex items-center">
+                <input id="printApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป (เช่น 20/12/2569)" oninput="syncThaiDateTextToIso('printApptDateDisplay','printApptDateInput',true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 text-sm bg-white font-semibold text-teal-900">
+                <button type="button" onclick="openNativeDatePicker('printApptDateInput')" class="absolute right-2.5 text-lg leading-none cursor-pointer" title="เลือกจากปฏิทิน">📅</button>
+                <input id="printApptDateInput" type="date" onchange="syncIsoDateToThaiDisplay('printApptDateInput','printApptDateDisplay',true)" class="sr-only" tabindex="-1">
+              </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">เจ้าหน้าที่ผู้สัมภาษณ์/รายงานผล (ใบไวรัสตับ)</label>
@@ -854,29 +871,33 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรอง</label>
-            <input id="osmEditApptDate" type="date" class="w-full border border-slate-300 rounded-xl px-2.5 py-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรอง (วัน/เดือน/ปี พ.ศ.)</label>
+            <div class="relative flex items-center">
+              <input id="osmEditApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป" oninput="syncThaiDateTextToIso('osmEditApptDateDisplay','osmEditApptDate',false)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 pr-9 text-sm bg-white">
+              <button type="button" onclick="openNativeDatePicker('osmEditApptDate')" class="absolute right-2.5 text-base leading-none cursor-pointer" title="เลือกจากปฏิทิน">📅</button>
+              <input id="osmEditApptDate" type="date" onchange="syncIsoDateToThaiDisplay('osmEditApptDate','osmEditApptDateDisplay',false)" class="sr-only" tabindex="-1">
+            </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุเพิ่มเติม</label>
-          <textarea id="osmEditNote" rows="2" placeholder="เช่น ฝากลูกสาวไว้, นัดมารอบเช้า..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุการติดตาม</label>
+          <textarea id="osmEditNote" rows="2" placeholder="เช่น นัดรถรับ-ส่ง, ญาติรับทราบแทน..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeModal('osmModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 cursor-pointer">ยกเลิก</button>
-          <button onclick="submitOsmUpdate()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">บันทึกข้อมูล</button>
+          <button onclick="submitOsmUpdate()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">บันทึกสถานะ</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== Modal บันทึกผลตรวจ (เจ้าหน้าที่) ==================== -->
+  <!-- ==================== Modal เจ้าหน้าที่บันทึกผลตรวจ ==================== -->
   <div id="staffModal" class="no-print fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-3">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="px-5 py-3.5 bg-slate-800 text-white rounded-t-2xl flex justify-between items-center">
-        <h3 class="font-heading font-bold">🩺 บันทึกผลตรวจ (สำหรับเจ้าหน้าที่ PCC 2 ทีม 4)</h3>
+        <h3 class="font-heading font-bold">🩺 บันทึกผลตรวจคัดกรอง & การเบิกจ่าย KTB</h3>
         <button onclick="closeModal('staffModal')" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
       </div>
       <div class="p-5 space-y-3 text-sm">
@@ -909,20 +930,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">อสม.ผู้รับผิดชอบ</label>
-            <select id="stEditOsm" class="w-full border border-teal-300 rounded-xl px-2.5 py-1.5 bg-teal-50/40"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรอง</label>
-            <input id="stEditApptDate" type="date" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5">
-          </div>
-        </div>
-
         <!-- ส่วน X-ray ปอด -->
         <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-          <div class="font-bold text-amber-900 text-xs">1. ผลการคัดกรอง X-ray ปอด (TB)</div>
+          <div class="font-bold text-amber-900 text-xs">1. ผลการคัดกรองวัณโรคปอด (X-ray TB)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label class="block text-xs text-slate-600 mb-0.5">สถานะมา X-ray</label>
@@ -936,18 +946,18 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">วันที่มา X-ray จริง</label>
+              <label class="block text-xs text-slate-600 mb-0.5">วันที่ X-ray</label>
               <input id="stEditXrayDate" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">ผล X-ray ปอด</label>
+              <label class="block text-xs text-slate-600 mb-0.5">ผลอ่าน X-ray</label>
               <select id="stEditXrayResult" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
                 <option>รอผล/ยังไม่ตรวจ</option>
                 <option>ปกติ</option>
-                <option>ผิดปกติ ไม่เร่งด่วน</option>
+                <option>ผิดปกติ ต้องพบแพทย์เร่งด่วน</option>
                 <option>ผิดปกติ ต้องพบแพทย์</option>
-                <option>ผิดปกติ เร่งด่วน</option>
-                <option>สงสัย Active TB</option>
+                <option>ผิดปกติ ไม่เร่งด่วน</option>
+                <option>Active TB</option>
                 <option>Uncertained activity TB</option>
                 <option>Inactive/Stable/Old TB</option>
                 <option>ไม่เกี่ยวข้อง</option>
@@ -996,12 +1006,28 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">บันทึกเบิกจ่าย KTB</label>
-              <select id="stEditKtb" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+              <label class="block text-xs text-slate-600 mb-0.5">การคีย์เบิกจ่าย KTB</label>
+              <select id="stEditKtb" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-teal-800">
                 <option>ยังไม่บันทึก</option>
                 <option>บันทึกเบิกจ่ายแล้ว</option>
+                <option>ติดปัญหาสิทธิ/รอแก้ไข</option>
                 <option>ไม่เกี่ยวข้อง</option>
               </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">อสม.ผู้รับผิดชอบ</label>
+            <select id="stEditOsm" class="w-full border border-teal-300 rounded-xl px-2.5 py-1.5 bg-teal-50/40"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรอง (วัน/เดือน/ปี พ.ศ.)</label>
+            <div class="relative flex items-center">
+              <input id="stEditApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป" oninput="syncThaiDateTextToIso('stEditApptDateDisplay','stEditApptDate',false)" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 pr-9 text-sm bg-white">
+              <button type="button" onclick="openNativeDatePicker('stEditApptDate')" class="absolute right-2 text-base leading-none cursor-pointer" title="เลือกจากปฏิทิน">📅</button>
+              <input id="stEditApptDate" type="date" onchange="syncIsoDateToThaiDisplay('stEditApptDate','stEditApptDateDisplay',false)" class="sr-only" tabindex="-1">
             </div>
           </div>
         </div>
@@ -1297,7 +1323,7 @@
     };
 
     // ใส่ลิงก์ Google Apps Script Web App (/exec) ตรงนี้ได้เลยหากต้องการให้ทุกเครื่องเชื่อมต่ออัตโนมัติ
-    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1_gM8RAgXC4Xkr0KOWdweK_1GMB3MuzJ4UOM0plTvDvc4E9i6Y9IKgw3aIInkfXhO2Q/exec';
+    const DEFAULT_GAS_API_URL = '';
     const IS_GAS_IFRAME = Boolean(window.google && google.script && google.script.run);
     const STAFF_PIN = '2570';
 
@@ -1587,7 +1613,9 @@
         }
         initStateData();
         const todayIso = new Date().toISOString().slice(0, 10);
-        document.getElementById('printApptDateInput').value = connected ? todayIso : '2026-12-20';
+        const initApptIso = connected ? todayIso : '2026-12-20';
+        document.getElementById('printApptDateInput').value = initApptIso;
+        syncIsoDateToThaiDisplay('printApptDateInput', 'printApptDateDisplay', false);
         populateStaffDropdowns();
         if (connected) {
           runGasPingCheck();
@@ -1864,37 +1892,57 @@
     }
 
     function populateStaffDropdowns() {
-      const saved = safeStorageGet('pcc4_staff_name', TEAM_STAFF[0].name);
-      const opts = TEAM_STAFF.map(s => `<option value="${esc(s.name)}">${esc(s.name)} (${esc(s.role)})</option>`).join('');
-      ['printStaffSelect', 'reportStaffSelect', 'savedStaffSelect'].forEach(id => {
+      const saved = safeStorageGet('pcc4_staff_name', '');
+      const blankOpt = `<option value="">-- เว้นว่าง (ยังไม่ระบุชื่อเจ้าหน้าที่) --</option>`;
+      const staffOpts = TEAM_STAFF.map(s => `<option value="${esc(s.name)}">${esc(s.name)} (${esc(s.role)})</option>`).join('');
+
+      ['printStaffSelect', 'reportStaffSelect'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.innerHTML = opts;
-        if (TEAM_STAFF.some(s => s.name === saved)) el.value = saved;
+        el.innerHTML = blankOpt + staffOpts;
+        el.value = '';
       });
+
+      const savedEl = document.getElementById('savedStaffSelect');
+      if (savedEl) {
+        savedEl.innerHTML = staffOpts;
+        savedEl.value = TEAM_STAFF.some(s => s.name === saved) ? saved : TEAM_STAFF[0].name;
+      }
     }
 
     function populateCommunityDropdowns() {
-      const allWithUnassigned = TEN_COMMUNITIES.concat(['ยังไม่ระบุชุมชน (TB)']);
-      const fill = (id, firstOptHtml, list) => {
+      const commsWithAll = ['ALL', ...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'];
+      const makeOpts = (arr, allLabel) => arr.map(c =>
+        c === 'ALL'
+          ? `<option value="ALL">${allLabel}</option>`
+          : `<option value="${esc(c)}">${esc(c)}</option>`
+      ).join('');
+
+      const sets = [
+        ['dashCommunity', commsWithAll, `ทุกพื้นที่ (${TEN_COMMUNITIES.length} ชุมชน + ยังไม่ระบุชุมชน TB)`],
+        ['osmCommunity', commsWithAll, 'ทุกชุมชนในเขตรับผิดชอบ'],
+        ['printCommunity', commsWithAll, 'ทุกชุมชน (รวมทั้งทีม)'],
+        ['reportCommunity', commsWithAll, 'ทุกชุมชน (รวมทั้งทีม 4)'],
+        ['staffCommunity', commsWithAll, 'ทุกชุมชน'],
+        ['adminPatientCommFilter', commsWithAll, 'ทุกชุมชน + ยังไม่ระบุชุมชน TB'],
+        ['adminOsmCommFilter', ['ALL', ...TEN_COMMUNITIES], 'ทุกชุมชน'],
+        ['osmEditComm', [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'], ''],
+        ['stEditComm', [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'], ''],
+        ['admPatComm', [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'], ''],
+        ['admOsmComm', TEN_COMMUNITIES, '']
+      ];
+
+      sets.forEach(([id, list, label]) => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
-        el.innerHTML = (firstOptHtml || '') + list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
-      };
-
-      fill('dashCommunity', `<option value="ALL">ทุกพื้นที่ (${TEN_COMMUNITIES.length} ชุมชน + ยังไม่ระบุชุมชน TB)</option>`, allWithUnassigned);
-      fill('osmCommunity', `<option value="ALL">ทุกชุมชน</option>`, allWithUnassigned);
-      fill('printCommunity', `<option value="ALL">ทุกชุมชน</option>`, allWithUnassigned);
-      fill('reportCommunity', `<option value="ALL">ทุกชุมชน</option>`, allWithUnassigned);
-      fill('staffCommunity', `<option value="ALL">ทุกชุมชน</option>`, allWithUnassigned);
-      fill('adminPatientCommFilter', `<option value="ALL">ทุกชุมชน</option>`, allWithUnassigned);
-      fill('adminOsmCommFilter', `<option value="ALL">ทุกชุมชน (${TEN_COMMUNITIES.length} ชุมชน)</option>`, TEN_COMMUNITIES);
-      fill('osmEditComm', '', allWithUnassigned);
-      fill('stEditComm', '', allWithUnassigned);
-      fill('admPatComm', '', allWithUnassigned);
-      fill('admOsmComm', '', TEN_COMMUNITIES);
+        el.innerHTML = makeOpts(list, label);
+        if (prev && Array.from(el.options).some(o => o.value === prev)) {
+          el.value = prev;
+        } else if (id === 'printCommunity' && TEN_COMMUNITIES.length) {
+          el.value = TEN_COMMUNITIES[0];
+        }
+      });
     }
 
     function syncOsmDropdown(commSelectId, osmSelectId, selectedOsm) {
@@ -1902,11 +1950,9 @@
       const osmEl = document.getElementById(osmSelectId);
       if (!commEl || !osmEl) return;
       const comm = commEl.value;
-      const list = (OSM_BY_COMMUNITY[comm] || []).slice();
-      let html = `<option value="">-- ไม่ระบุ / เลือก อสม. --</option>`;
-      list.forEach(o => {
-        html += `<option value="${esc(o.name)}">${esc(o.name)}${o.phone ? ' (' + esc(o.phone) + ')' : ''}</option>`;
-      });
+      const list = OSM_BY_COMMUNITY[comm] || [];
+      let html = `<option value="">-- ยังไม่ระบุ อสม. --</option>`;
+      html += list.map(o => `<option value="${esc(o.name)}">${esc(o.name)}${o.phone ? ' (' + esc(o.phone) + ')' : ''}</option>`).join('');
       if (selectedOsm && !list.some(o => o.name === selectedOsm)) {
         html += `<option value="${esc(selectedOsm)}">${esc(selectedOsm)}</option>`;
       }
@@ -1918,175 +1964,163 @@
     function renderDashboard() {
       const commFilter = (document.getElementById('dashCommunity') && document.getElementById('dashCommunity').value) || 'ALL';
       const chartMode = (document.getElementById('dashChartMode') && document.getElementById('dashChartMode').value) || 'both';
-      const rows = commFilter === 'ALL' ? allRows : allRows.filter(r => r[I.COMM] === commFilter);
+      const scoped = commFilter === 'ALL' ? allRows : allRows.filter(r => r[I.COMM] === commFilter);
 
-      const inAreaRows = rows.filter(isInArea);
-      const outCnt = rows.length - inAreaRows.length;
+      const inAreaRows = scoped.filter(isInArea);
+      const outCnt = scoped.length - inAreaRows.length;
       const notifiedCnt = inAreaRows.filter(isNotified).length;
       const tbTarget = inAreaRows.filter(hasTB).length;
       const tbDone = inAreaRows.filter(r => hasTB(r) && isXrayDone(r)).length;
       const hepTarget = inAreaRows.filter(hasHep).length;
       const hepDone = inAreaRows.filter(r => hasHep(r) && isHepDone(r)).length;
       const ktbDone = inAreaRows.filter(r => hasHep(r) && r[I.KTB] === 'บันทึกเบิกจ่ายแล้ว').length;
-      const abnCnt = rows.filter(r => isXrayAbn(r) || r[I.HEP_B_RES] === 'Positive (บวก)' || r[I.HEP_C_RES] === 'Positive (บวก)').length;
+      const abnCnt = scoped.filter(r => isXrayAbn(r) || r[I.HEP_B_RES] === 'Positive (บวก)' || r[I.HEP_C_RES] === 'Positive (บวก)').length;
 
       const kpiEl = document.getElementById('kpiGrid');
       if (kpiEl) {
         kpiEl.innerHTML = `
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <div class="text-xs text-slate-500 font-semibold">เป้าหมายจริงในเขต</div>
+          <div class="kpi-card bg-gradient-to-br from-white via-slate-50 to-slate-100/80 p-3.5 rounded-2xl shadow-sm border border-slate-200">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-slate-600 to-slate-800"></div>
+            <div class="flex items-center justify-between text-xs text-slate-600 font-bold pt-0.5">
+              <span>เป้าหมายจริงในเขต</span><span class="text-base">🎯</span>
+            </div>
             <div class="text-2xl font-heading font-bold text-slate-800 mt-1">${inAreaRows.length.toLocaleString()}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">คัดออก (นอกเขต/ย้าย/ตาย): ${outCnt.toLocaleString()}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">คัดออก (นอกเขต/ย้าย/ตาย): ${outCnt.toLocaleString()}</div>
           </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-sky-200/80">
-            <div class="text-xs text-sky-700 font-semibold">อสม. แจ้งนัดแล้ว</div>
+          <div class="kpi-card bg-gradient-to-br from-white via-sky-50/60 to-cyan-50/70 p-3.5 rounded-2xl shadow-sm border border-sky-200">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-500 to-blue-600"></div>
+            <div class="flex items-center justify-between text-xs text-sky-800 font-bold pt-0.5">
+              <span>อสม. แจ้งนัดแล้ว</span><span class="text-base">📣</span>
+            </div>
             <div class="text-2xl font-heading font-bold text-sky-700 mt-1">${notifiedCnt.toLocaleString()} <span class="text-sm font-normal">(${pct(notifiedCnt, inAreaRows.length)})</span></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">จากเป้าหมายในเขต ${inAreaRows.length.toLocaleString()} ราย</div>
+            <div class="text-[11px] text-sky-700/75 mt-0.5">จากเป้าหมายในเขต ${inAreaRows.length.toLocaleString()} ราย</div>
           </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-200/80">
-            <div class="text-xs text-amber-700 font-semibold">X-ray ปอดแล้ว (TB)</div>
+          <div class="kpi-card bg-gradient-to-br from-white via-amber-50/60 to-orange-50/70 p-3.5 rounded-2xl shadow-sm border border-amber-200">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+            <div class="flex items-center justify-between text-xs text-amber-800 font-bold pt-0.5">
+              <span>X-ray ปอดแล้ว (TB)</span><span class="text-base">🫁</span>
+            </div>
             <div class="text-2xl font-heading font-bold text-amber-600 mt-1">${tbDone.toLocaleString()} <span class="text-sm font-normal">(${pct(tbDone, tbTarget)})</span></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">เป้าหมาย TB ในเขต ${tbTarget.toLocaleString()} ราย</div>
+            <div class="text-[11px] text-amber-800/75 mt-0.5">เป้าหมาย TB ในเขต ${tbTarget.toLocaleString()} ราย</div>
           </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200/80">
-            <div class="text-xs text-emerald-700 font-semibold">ตรวจตับ B-C แล้ว</div>
+          <div class="kpi-card bg-gradient-to-br from-white via-emerald-50/60 to-teal-50/70 p-3.5 rounded-2xl shadow-sm border border-emerald-200">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 to-teal-600"></div>
+            <div class="flex items-center justify-between text-xs text-emerald-800 font-bold pt-0.5">
+              <span>ตรวจตับ B-C แล้ว</span><span class="text-base">🩸</span>
+            </div>
             <div class="text-2xl font-heading font-bold text-emerald-600 mt-1">${hepDone.toLocaleString()} <span class="text-sm font-normal">(${pct(hepDone, hepTarget)})</span></div>
-            <div class="text-[11px] text-slate-400 mt-0.5">คีย์เบิก KTB แล้ว ${ktbDone.toLocaleString()} / เป้า ${hepTarget.toLocaleString()}</div>
+            <div class="text-[11px] text-emerald-800/75 mt-0.5">คีย์เบิก KTB แล้ว ${ktbDone.toLocaleString()} / เป้า ${hepTarget.toLocaleString()}</div>
           </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-rose-200/80 col-span-2 lg:col-span-1">
-            <div class="text-xs text-rose-700 font-semibold">ผลผิดปกติ / ผลบวก</div>
+          <div class="kpi-card bg-gradient-to-br from-white via-rose-50/60 to-pink-50/70 p-3.5 rounded-2xl shadow-sm border border-rose-200 col-span-2 lg:col-span-1">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 to-pink-600"></div>
+            <div class="flex items-center justify-between text-xs text-rose-800 font-bold pt-0.5">
+              <span>ผลผิดปกติ / ผลบวก</span><span class="text-base">🩺</span>
+            </div>
             <div class="text-2xl font-heading font-bold text-rose-600 mt-1">${abnCnt.toLocaleString()}</div>
-            <div class="text-[11px] text-rose-400 mt-0.5">กลุ่มต้องติดตามส่งต่อแพทย์</div>
+            <div class="text-[11px] text-rose-700/80 mt-0.5">กลุ่มต้องติดตามส่งต่อแพทย์</div>
           </div>`;
       }
 
-      const commList = TEN_COMMUNITIES.concat(['ยังไม่ระบุชุมชน (TB)']);
-      const statsMap = {};
+      const commList = commFilter === 'ALL' ? [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'] : [commFilter];
+      const labels = [], tbPctData = [], hepPctData = [], notifyPctData = [];
+      let tableHtml = '';
+
       commList.forEach(c => {
-        const sub = allRows.filter(r => r[I.COMM] === c);
-        const inA = sub.filter(isInArea);
-        statsMap[c] = {
-          osm: (OSM_BY_COMMUNITY[c] || []).length,
-          inArea: inA.length,
-          out: sub.length - inA.length,
-          notified: inA.filter(isNotified).length,
-          tbT: inA.filter(hasTB).length,
-          tbD: inA.filter(r => hasTB(r) && isXrayDone(r)).length,
-          hepT: inA.filter(hasHep).length,
-          hepD: inA.filter(r => hasHep(r) && isHepDone(r)).length,
-          ktb: inA.filter(r => hasHep(r) && r[I.KTB] === 'บันทึกเบิกจ่ายแล้ว').length
-        };
+        const rowsC = allRows.filter(r => r[I.COMM] === c);
+        if (c === 'ยังไม่ระบุชุมชน (TB)' && rowsC.length === 0) return;
+        const inA = rowsC.filter(isInArea);
+        const outC = rowsC.length - inA.length;
+        const notC = inA.filter(isNotified).length;
+        const tbT = inA.filter(hasTB).length;
+        const tbD = inA.filter(r => hasTB(r) && isXrayDone(r)).length;
+        const hepT = inA.filter(hasHep).length;
+        const hepD = inA.filter(r => hasHep(r) && isHepDone(r)).length;
+        const ktbC = inA.filter(r => hasHep(r) && r[I.KTB] === 'บันทึกเบิกจ่ายแล้ว').length;
+        const osmCnt = (OSM_BY_COMMUNITY[c] || []).length;
+
+        labels.push(c === 'ยังไม่ระบุชุมชน (TB)' ? 'ยังไม่ระบุชุมชน' : c);
+        tbPctData.push(tbT > 0 ? Number(((tbD / tbT) * 100).toFixed(1)) : 0);
+        hepPctData.push(hepT > 0 ? Number(((hepD / hepT) * 100).toFixed(1)) : 0);
+        notifyPctData.push(inA.length > 0 ? Number(((notC / inA.length) * 100).toFixed(1)) : 0);
+
+        tableHtml += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${esc(c)}</td>
+            <td class="px-2 py-2 text-center text-teal-700 font-semibold">${osmCnt || '-'}</td>
+            <td class="px-2 py-2 text-right font-bold">${inA.length.toLocaleString()}</td>
+            <td class="px-2 py-2 text-right text-slate-400">${outC.toLocaleString()}</td>
+            <td class="px-2 py-2 text-right text-sky-700">${notC.toLocaleString()} <span class="text-xs text-slate-400">(${pct(notC, inA.length)})</span></td>
+            <td class="px-2 py-2 text-right">${tbT.toLocaleString()}</td>
+            <td class="px-2 py-2 text-right font-semibold text-amber-700">${tbD.toLocaleString()} <span class="text-xs">(${pct(tbD, tbT)})</span></td>
+            <td class="px-2 py-2 text-right">${hepT.toLocaleString()}</td>
+            <td class="px-2 py-2 text-right font-semibold text-emerald-700">${hepD.toLocaleString()} <span class="text-xs">(${pct(hepD, hepT)})</span></td>
+            <td class="px-2 py-2 text-right text-teal-700 font-semibold">${ktbC.toLocaleString()}</td>
+          </tr>`;
       });
 
       const tbody = document.getElementById('dashTableBody');
-      if (tbody) {
-        let sumOsm = 0, sumIn = 0, sumOut = 0, sumNot = 0, sumTbT = 0, sumTbD = 0, sumHepT = 0, sumHepD = 0, sumKtb = 0;
-        const rowsHtml = commList.map(c => {
-          const s = statsMap[c];
-          if (commFilter !== 'ALL' && c !== commFilter) return '';
-          sumOsm += s.osm; sumIn += s.inArea; sumOut += s.out; sumNot += s.notified;
-          sumTbT += s.tbT; sumTbD += s.tbD; sumHepT += s.hepT; sumHepD += s.hepD; sumKtb += s.ktb;
-          return `
-            <tr class="hover:bg-teal-50/40">
-              <td class="px-3 py-2 font-bold text-slate-800">${esc(c)}</td>
-              <td class="px-2 py-2 text-center text-teal-700 font-semibold">${s.osm || '-'}</td>
-              <td class="px-2 py-2 text-center font-semibold">${s.inArea.toLocaleString()}</td>
-              <td class="px-2 py-2 text-center text-slate-400">${s.out.toLocaleString()}</td>
-              <td class="px-2 py-2 text-center text-sky-700 font-semibold">${s.notified.toLocaleString()} <span class="text-xs font-normal text-slate-400">(${pct(s.notified, s.inArea)})</span></td>
-              <td class="px-2 py-2 text-center">${s.tbT.toLocaleString()}</td>
-              <td class="px-2 py-2 text-center text-amber-700 font-semibold">${s.tbD.toLocaleString()} <span class="text-xs font-normal text-slate-400">(${pct(s.tbD, s.tbT)})</span></td>
-              <td class="px-2 py-2 text-center">${s.hepT.toLocaleString()}</td>
-              <td class="px-2 py-2 text-center text-emerald-700 font-semibold">${s.hepD.toLocaleString()} <span class="text-xs font-normal text-slate-400">(${pct(s.hepD, s.hepT)})</span></td>
-              <td class="px-2 py-2 text-center font-semibold text-teal-700">${s.ktb.toLocaleString()}</td>
-            </tr>`;
-        }).join('');
-        tbody.innerHTML = rowsHtml + `
-          <tr class="bg-slate-100 font-bold text-slate-900">
-            <td class="px-3 py-2.5">รวมทั้งหมด</td>
-            <td class="px-2 py-2.5 text-center">${sumOsm}</td>
-            <td class="px-2 py-2.5 text-center">${sumIn.toLocaleString()}</td>
-            <td class="px-2 py-2.5 text-center">${sumOut.toLocaleString()}</td>
-            <td class="px-2 py-2.5 text-center text-sky-800">${sumNot.toLocaleString()} (${pct(sumNot, sumIn)})</td>
-            <td class="px-2 py-2.5 text-center">${sumTbT.toLocaleString()}</td>
-            <td class="px-2 py-2.5 text-center text-amber-800">${sumTbD.toLocaleString()} (${pct(sumTbD, sumTbT)})</td>
-            <td class="px-2 py-2.5 text-center">${sumHepT.toLocaleString()}</td>
-            <td class="px-2 py-2.5 text-center text-emerald-800">${sumHepD.toLocaleString()} (${pct(sumHepD, sumHepT)})</td>
-            <td class="px-2 py-2.5 text-center text-teal-800">${sumKtb.toLocaleString()}</td>
-          </tr>`;
-      }
+      if (tbody) tbody.innerHTML = tableHtml;
 
-      if (typeof Chart === 'undefined') return;
-
-      const labels = TEN_COMMUNITIES;
-      let datasets = [];
-      if (chartMode === 'tb') {
-        datasets = [
-          { label: 'เป้าหมาย X-ray', data: labels.map(c => (statsMap[c] ? statsMap[c].tbT : 0)), backgroundColor: '#fde68a', borderRadius: 6 },
-          { label: 'X-ray แล้ว', data: labels.map(c => (statsMap[c] ? statsMap[c].tbD : 0)), backgroundColor: '#d97706', borderRadius: 6 }
-        ];
-      } else if (chartMode === 'hep') {
-        datasets = [
-          { label: 'เป้าหมาย ตับ B-C', data: labels.map(c => (statsMap[c] ? statsMap[c].hepT : 0)), backgroundColor: '#a7f3d0', borderRadius: 6 },
-          { label: 'ตรวจตับ B-C แล้ว', data: labels.map(c => (statsMap[c] ? statsMap[c].hepD : 0)), backgroundColor: '#059669', borderRadius: 6 }
-        ];
-      } else {
-        datasets = [
-          { label: 'เป้าหมายจริงในเขต', data: labels.map(c => (statsMap[c] ? statsMap[c].inArea : 0)), backgroundColor: '#cbd5e1', borderRadius: 4 },
-          { label: 'แจ้งนัดแล้ว', data: labels.map(c => (statsMap[c] ? statsMap[c].notified : 0)), backgroundColor: '#38bdf8', borderRadius: 4 },
-          { label: 'X-ray แล้ว', data: labels.map(c => (statsMap[c] ? statsMap[c].tbD : 0)), backgroundColor: '#f59e0b', borderRadius: 4 },
-          { label: 'ตรวจตับแล้ว', data: labels.map(c => (statsMap[c] ? statsMap[c].hepD : 0)), backgroundColor: '#10b981', borderRadius: 4 }
-        ];
-      }
-
-      const commCtx = document.getElementById('communityChart');
-      if (commCtx) {
-        if (communityChartObj) communityChartObj.destroy();
-        communityChartObj = new Chart(commCtx, {
-          type: 'bar',
-          data: { labels, datasets },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun' } } } },
-            scales: { y: { beginAtZero: true } }
+      // วาดกราฟเปรียบเทียบรายชุมชน และสัดส่วนผลการคัดกรอง (ถ้ามี Chart.js)
+      if (typeof Chart !== 'undefined') {
+        const c1 = document.getElementById('communityChart');
+        if (c1) {
+          if (communityChartObj) communityChartObj.destroy();
+          const datasets = [];
+          if (chartMode === 'both' || chartMode === 'tb') {
+            datasets.push({ label: '% X-ray ปอดแล้ว (TB)', data: tbPctData, backgroundColor: '#f59e0b', borderRadius: 6 });
           }
-        });
-      }
-
-      const outCtx = document.getElementById('outcomeChart');
-      if (outCtx) {
-        const xrayNorm = rows.filter(r => r[I.XRAY_RES] === 'ปกติ').length;
-        const xrayAbn = rows.filter(isXrayAbn).length;
-        const hepNeg = rows.filter(r => isHepDone(r) && r[I.HEP_B_RES] !== 'Positive (บวก)' && r[I.HEP_C_RES] !== 'Positive (บวก)').length;
-        const hepPos = rows.filter(r => r[I.HEP_B_RES] === 'Positive (บวก)' || r[I.HEP_C_RES] === 'Positive (บวก)').length;
-        const pending = Math.max(0, inAreaRows.length - Math.max(tbDone, hepDone));
-
-        if (outcomeChartObj) outcomeChartObj.destroy();
-        outcomeChartObj = new Chart(outCtx, {
-          type: 'doughnut',
-          data: {
-            labels: ['X-ray ปกติ', 'X-ray ผิดปกติ/สงสัย TB', 'ตับ B-C ผลลบ', 'ตับ B-C ผลบวก (+)', 'รอตรวจ/ติดตาม'],
-            datasets: [{
-              data: [xrayNorm, xrayAbn, hepNeg, hepPos, pending],
-              backgroundColor: ['#38bdf8', '#f43f5e', '#10b981', '#e11d48', '#cbd5e1']
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 12 } } } }
+          if (chartMode === 'both' || chartMode === 'hep') {
+            datasets.push({ label: '% ตรวจไวรัสตับ B-C แล้ว', data: hepPctData, backgroundColor: '#0d9488', borderRadius: 6 });
           }
-        });
+          if (chartMode !== 'both') {
+            datasets.push({ label: '% อสม. แจ้งนัดแล้ว', data: notifyPctData, backgroundColor: '#0284c7', borderRadius: 6 });
+          }
+          communityChartObj = new Chart(c1, {
+            type: 'bar',
+            data: { labels, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
+            }
+          });
+        }
+
+        const c2 = document.getElementById('outcomeChart');
+        if (c2) {
+          if (outcomeChartObj) outcomeChartObj.destroy();
+          const xrayNorm = inAreaRows.filter(r => r[I.XRAY_RES] === 'ปกติ').length;
+          const hepNeg = inAreaRows.filter(r => r[I.HEP_B_RES] === 'Negative (ลบ)' || r[I.HEP_C_RES] === 'Negative (ลบ)').length;
+          const pendingAll = Math.max(0, inAreaRows.length - (xrayNorm + hepNeg + abnCnt));
+          outcomeChartObj = new Chart(c2, {
+            type: 'doughnut',
+            data: {
+              labels: ['X-ray ปกติ', 'ตับ B/C ผลลบ (Negative)', 'พบผลผิดปกติ/ผลบวก', 'รอตรวจ/รอผล'],
+              datasets: [{
+                data: [xrayNorm, hepNeg, abnCnt, pendingAll],
+                backgroundColor: ['#38bdf8', '#10b981', '#f43f5e', '#cbd5e1'],
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+          });
+        }
       }
     }
 
     // ==================== 2. หน้า อสม. เช็กชื่อลงพื้นที่ ====================
     function onOsmCommunityChange() {
-      const comm = (document.getElementById('osmCommunity') && document.getElementById('osmCommunity').value) || 'ALL';
+      const commEl = document.getElementById('osmCommunity');
       const osmSel = document.getElementById('osmFilterPerson');
-      if (osmSel) {
+      if (commEl && osmSel) {
+        const comm = commEl.value;
         const prev = osmSel.value;
-        let opts = `<option value="ALL">อสม. ทุกคนในพื้นที่</option><option value="UNASSIGNED">ยังไม่ระบุ อสม.</option>`;
+        let opts = `<option value="ALL">อสม. ทุกคนในพื้นที่</option><option value="UNASSIGNED">-- ยังไม่ระบุ อสม. --</option>`;
         if (comm === 'ALL') {
           TEN_COMMUNITIES.forEach(c => {
             (OSM_BY_COMMUNITY[c] || []).forEach(o => {
@@ -2235,6 +2269,7 @@
       document.getElementById('osmEditArea').value = r[I.AREA] || 'ในเขตพื้นที่รับผิดชอบ';
       document.getElementById('osmEditNotify').value = r[I.NOTIFY] || 'ยังไม่แจ้ง';
       document.getElementById('osmEditApptDate').value = r[I.APPT_DATE] || '';
+      syncIsoDateToThaiDisplay('osmEditApptDate', 'osmEditApptDateDisplay', false);
       document.getElementById('osmEditNote').value = r[I.NOTE] || '';
       openModal('osmModal');
     }
@@ -2380,7 +2415,8 @@
     }
 
     function updateSelectedPill() {
-      document.getElementById('selectedCountPill').textContent = `เลือกแล้ว ${selectedRowNums.size} คน`;
+      const pill = document.getElementById('selectedCountPill');
+      if (pill) pill.textContent = `เลือกแล้ว ${selectedRowNums.size.toLocaleString()} คน`;
     }
 
     function setDocMode(mode) {
@@ -2392,8 +2428,10 @@
       };
       ['xray', 'hep', 'roster'].forEach(m => {
         const btn = document.getElementById('doc-btn-' + m);
-        btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ' +
-          (m === mode ? styles[m] : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+        if (!btn) return;
+        btn.className = m === mode
+          ? `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ${styles[m]}`
+          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
       });
       refreshActivePreview();
     }
@@ -2402,18 +2440,16 @@
       if (selectedRowNums.size > 0) {
         return allRows.filter(r => selectedRowNums.has(r[I.ROW]));
       }
-      // หากยังไม่ติ๊กเลือกใครในโหมดฟอร์มรายบุคคล ให้แสดงตัวอย่างแค่ 1 รายแรกเพื่อไม่ให้ค้างเมื่อมี 5,085 ราย
-      if (currentDocMode !== 'roster') {
-        return printFilteredRows.slice(0, 1);
-      }
-      return printFilteredRows.slice(0, 200);
+      return currentDocMode === 'roster' ? printFilteredRows : [];
     }
 
     function refreshActivePreview() {
+      updateSelectedPill();
       const area = document.getElementById('printPreviewArea');
+      if (!area) return;
       const rows = getTargetPrintRows();
       if (!rows.length) {
-        area.innerHTML = `<div class="bg-white p-10 rounded-xl text-center text-slate-500">กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คน เพื่อแสดงตัวอย่างแบบฟอร์ม A4</div>`;
+        area.innerHTML = `<div class="bg-white p-10 rounded-2xl border border-dashed border-slate-300 text-center text-slate-400 text-sm">กรุณาติ๊กเลือกรายชื่อในตารางด้านบนอย่างน้อย 1 คน เพื่อแสดงตัวอย่างแบบฟอร์ม A4</div>`;
         return;
       }
       if (currentDocMode === 'xray') {
@@ -2425,6 +2461,54 @@
       }
     }
 
+    function formatBirthDateDDMMYYYY(rawStr) {
+      const s = String(rawStr || '').trim();
+      if (!s) return '';
+
+      // 1) รูปแบบ ISO: yyyy-mm-dd หรือ yyyy/mm/dd
+      let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+      if (m) {
+        let y = parseInt(m[1], 10);
+        if (y < 2200) y += 543;
+        return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${y}`;
+      }
+
+      // 2) รูปแบบที่มีเครื่องหมาย / หรือ - คั่น 3 ส่วน (เช่น dd/mm/yyyy หรือ mm/dd/yyyy)
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+      if (m) {
+        const p1 = parseInt(m[1], 10);
+        const p2 = parseInt(m[2], 10);
+        let y = parseInt(m[3], 10);
+        const isCE = y < 2200;
+        if (isCE) y += 543;
+        let dd = p1, mm = p2;
+        // หากตัวหน้า <= 12 และตัวกลาง > 12 แสดงว่าฐานข้อมูลส่งมาเป็น mm/dd/yyyy ให้สลับเป็น dd/mm
+        if (p1 <= 12 && p2 > 12) {
+          dd = p2;
+          mm = p1;
+        }
+        return `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${y}`;
+      }
+
+      // 3) รูปแบบวันที่ภาษาไทย เช่น 14 มี.ค. 2501 หรือ 14 มีนาคม 2501
+      const thaiMonths = {
+        'ม.ค.': '01', 'มกราคม': '01', 'ก.พ.': '02', 'กุมภาพันธ์': '02',
+        'มี.ค.': '03', 'มีนาคม': '03', 'เม.ย.': '04', 'เมษายน': '04',
+        'พ.ค.': '05', 'พฤษภาคม': '05', 'มิ.ย.': '06', 'มิถุนายน': '06',
+        'ก.ค.': '07', 'กรกฎาคม': '07', 'ส.ค.': '08', 'สิงหาคม': '08',
+        'ก.ย.': '09', 'กันยายน': '09', 'ต.ค.': '10', 'ตุลาคม': '10',
+        'พ.ย.': '11', 'พฤศจิกายน': '11', 'ธ.ค.': '12', 'ธันวาคม': '12'
+      };
+      m = s.match(/(\d{1,2})\s+([^\s\d]+)\s+(\d{4})/);
+      if (m && thaiMonths[m[2]]) {
+        let y = parseInt(m[3], 10);
+        if (y < 2200) y += 543;
+        return `${m[1].padStart(2, '0')}/${thaiMonths[m[2]]}/${y}`;
+      }
+
+      return s;
+    }
+
     function parsePatientMeta(r) {
       const name = r[I.NAME] || '';
       const isMale = name.startsWith('นาย') || name.startsWith('ด.ช.') || name.startsWith('ร.ต.') || name.startsWith('พ.ท.') || name.startsWith('ด.ต.');
@@ -2432,7 +2516,8 @@
       const ageMatch = String(r[I.AGE] || '').match(/(\d+)/);
       const ageNum = ageMatch ? parseInt(ageMatch[1], 10) : 0;
       const dobMatch = String(r[I.AGE] || '').match(/\(([^)]+)\)/);
-      const dobStr = dobMatch ? dobMatch[1] : '';
+      const rawDob = dobMatch ? dobMatch[1] : '';
+      const dobStr = formatBirthDateDDMMYYYY(rawDob);
       let bornBefore2535 = ageNum >= 35;
       const yearMatch = dobStr.match(/(\d{4})/);
       if (yearMatch) {
@@ -2450,7 +2535,7 @@
           const beYear = parseInt(parts[0], 10) + 543;
           apptThai = `${parts[2]}/${parts[1]}/${beYear}`;
         } else {
-          apptThai = rawAppt;
+          apptThai = formatBirthDateDDMMYYYY(rawAppt);
         }
       }
       return { isMale, isFemale, ageNum, dobStr, bornBefore2535, houseNo, apptThai };
@@ -3166,6 +3251,7 @@
       document.getElementById('stEditArea').value = r[I.AREA] || 'ในเขตพื้นที่รับผิดชอบ';
       document.getElementById('stEditNotify').value = r[I.NOTIFY] || 'ยังไม่แจ้ง';
       document.getElementById('stEditApptDate').value = r[I.APPT_DATE] || '';
+      syncIsoDateToThaiDisplay('stEditApptDate', 'stEditApptDateDisplay', false);
       document.getElementById('stEditXrayStatus').value = r[I.XRAY_ST] || 'ยังไม่มา';
       document.getElementById('stEditXrayDate').value = r[I.XRAY_DATE] || '';
       document.getElementById('stEditXrayResult').value = r[I.XRAY_RES] || 'รอผล/ยังไม่ตรวจ';
@@ -4123,6 +4209,53 @@
     }
 
     // ==================== Utilities ====================
+    function openNativeDatePicker(hiddenInputId) {
+      const inp = document.getElementById(hiddenInputId);
+      if (!inp) return;
+      if (typeof inp.showPicker === 'function') {
+        try { inp.showPicker(); return; } catch (e) {}
+      }
+      inp.focus();
+      inp.click();
+    }
+    function syncIsoDateToThaiDisplay(isoId, dispId, shouldRefreshPrint) {
+      const isoEl = document.getElementById(isoId);
+      const dispEl = document.getElementById(dispId);
+      if (!isoEl || !dispEl) return;
+      const val = (isoEl.value || '').trim();
+      if (!val) {
+        dispEl.value = '';
+      } else {
+        const p = val.split('-');
+        if (p.length === 3) {
+          const beYear = parseInt(p[0], 10) + 543;
+          dispEl.value = `${p[2]}/${p[1]}/${beYear}`;
+        } else {
+          dispEl.value = formatBirthDateDDMMYYYY(val);
+        }
+      }
+      if (shouldRefreshPrint) refreshActivePreview();
+    }
+    function syncThaiDateTextToIso(dispId, isoId, shouldRefreshPrint) {
+      const dispEl = document.getElementById(dispId);
+      const isoEl = document.getElementById(isoId);
+      if (!dispEl || !isoEl) return;
+      const txt = (dispEl.value || '').trim();
+      if (!txt) {
+        isoEl.value = '';
+        if (shouldRefreshPrint) refreshActivePreview();
+        return;
+      }
+      const m = txt.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) {
+        const dd = m[1].padStart(2, '0');
+        const mm = m[2].padStart(2, '0');
+        let yyyy = parseInt(m[3], 10);
+        if (yyyy > 2200) yyyy -= 543;
+        isoEl.value = `${yyyy}-${mm}-${dd}`;
+        if (shouldRefreshPrint) refreshActivePreview();
+      }
+    }
     function openConfirmModal(msg, onConfirm) {
       document.getElementById('confirmModalMsg').textContent = msg;
       const okBtn = document.getElementById('confirmModalOkBtn');
