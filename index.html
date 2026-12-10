@@ -56,6 +56,13 @@
     html.font-xl { font-size: 20px; }
     html.font-lg .text-xs, html.font-xl .text-xs { font-size: 0.85rem; }
 
+    /* ปรับแต่งเพิ่มเติมสำหรับหน้าจอมือถือ */
+    @media (max-width: 640px) {
+      .mobile-compact-header {
+        position: relative !important;
+      }
+    }
+
     /* จำลองหน้ากระดาษ A4 บนหน้าจอ (ขยายตัวอักษรให้อ่านง่ายสำหรับ อสม. ผู้สูงอายุ) */
     .a4-sheet {
       width: 210mm;
@@ -269,8 +276,8 @@
           🔓 เข้าสู่ระบบ
         </button>
 
-        <!-- ตั้งค่าลิงก์ Google Apps Script Web App API (สำหรับเชื่อมต่อจาก GitHub Pages) -->
-        <div class="pt-1">
+        <!-- ตั้งค่าลิงก์ Google Apps Script Web App API (ซ่อนอัตโนมัติเมื่อฝังลิงก์แล้ว) -->
+        <div id="apiSettingsWrap" class="pt-1 hidden">
           <button type="button" onclick="toggleApiUrlBox()" class="w-full text-[11px] text-slate-500 hover:text-teal-700 underline cursor-pointer">
             ⚙️ ตั้งค่า / เปลี่ยนลิงก์เชื่อมต่อฐานข้อมูล (Web App URL)
           </button>
@@ -283,8 +290,8 @@
           </div>
         </div>
 
-        <!-- แถบตรวจสอบสถานะการเชื่อมต่อ Google Sheets อัตโนมัติ (แสดงทันทีเพื่อให้ทราบสถานะระบบ) -->
-        <div id="gasConnStatus" class="text-xs text-center px-3 py-2 rounded-xl border bg-slate-50 border-slate-200 text-slate-600">
+        <!-- แถบตรวจสอบสถานะการเชื่อมต่อ (ซ่อนอัตโนมัติเมื่อเชื่อมต่อสำเร็จ โชว์เฉพาะเมื่อมีปัญหา) -->
+        <div id="gasConnStatus" class="hidden text-xs text-center px-3 py-2 rounded-xl border bg-slate-50 border-slate-200 text-slate-600">
           ⏳ กำลังเตรียมระบบและตรวจสอบการเชื่อมต่อ...
         </div>
       </div>
@@ -296,18 +303,18 @@
     window.onerror = function(msg, src, line, col) {
       var st = document.getElementById('gasConnStatus');
       if (st) {
+        st.classList.remove('hidden');
         st.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-700 font-semibold';
         st.textContent = '🔴 พบข้อผิดพลาด JS [ส่วนที่ ' + window.__SCRIPT_PART + ']: ' + msg + (line ? ' (บรรทัด ' + line + (col ? ':' + col : '') + ')' : '');
       }
       return false;
     };
     (function() {
-      var st = document.getElementById('gasConnStatus');
-      if (st) st.textContent = '⏳ กำลังโหลดสคริปต์หลัก...';
       setTimeout(function() {
         if (!window.__MAIN_SCRIPT_OK) {
           var s = document.getElementById('gasConnStatus');
           if (s && s.textContent.indexOf('🔴') === -1) {
+            s.classList.remove('hidden');
             s.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-700 font-semibold';
             s.textContent = '🔴 สคริปต์หลักไม่ทำงาน [หยุดที่ส่วนที่ ' + window.__SCRIPT_PART + '] (กรุณาเช็กว่าอัปโหลด index.html ครบสมบูรณ์)';
           }
@@ -325,42 +332,52 @@
     </div>
 
     <!-- แถบหัวระบบ -->
-    <header class="no-print bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-800 text-white shadow-xl sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl glass-pill flex items-center justify-center text-2xl shrink-0 shadow-md">🏥</div>
-          <div>
-            <h1 class="font-heading text-base md:text-lg font-bold leading-tight">
-              ระบบติดตามคัดกรอง X-ray ปอด & ไวรัสตับอักเสบ B-C
-            </h1>
-            <p class="text-xs text-cyan-100">
-              ศูนย์สุขภาพเมือง พิษณุโลก • คลินิกหมอครอบครัว PCC 2 ทีม 4 • <span id="headerFiscalYear" class="font-semibold text-amber-200">ปีงบประมาณ พ.ศ. 2570</span>
-            </p>
-            <p class="text-[11px] text-cyan-200/90">แพทย์ประจำทีม: พญ.วริศรา ตั้งตระกูล (นายแพทย์ชำนาญการพิเศษ)</p>
+    <header class="no-print mobile-compact-header bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-800 text-white shadow-xl sm:sticky sm:top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl glass-pill flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-md">🏥</div>
+            <div class="min-w-0">
+              <h1 class="font-heading text-sm sm:text-base md:text-lg font-bold leading-tight truncate">
+                ระบบติดตามคัดกรอง X-ray ปอด & ไวรัสตับอักเสบ B-C
+              </h1>
+              <p class="text-[11px] sm:text-xs text-cyan-100 truncate">
+                ศสม.พิษณุโลก • PCC 2 ทีม 4 • <span id="headerFiscalYear" class="font-semibold text-amber-200">ปีงบ 2570</span>
+              </p>
+              <p class="hidden sm:block text-[11px] text-cyan-200/90">แพทย์ประจำทีม: พญ.วริศรา ตั้งตระกูล (นายแพทย์ชำนาญการพิเศษ)</p>
+            </div>
+          </div>
+          <div class="inline-flex sm:hidden items-center rounded-lg overflow-hidden border border-white/25 bg-slate-900/30 shrink-0">
+            <button type="button" onclick="setFontScale('normal')" class="px-1.5 py-1 text-[11px] font-bold bg-white text-teal-900 cursor-pointer">ก</button>
+            <button type="button" onclick="setFontScale('lg')" class="px-1.5 py-1 text-xs font-bold text-white cursor-pointer">ก+</button>
+            <button type="button" onclick="setFontScale('xl')" class="px-1.5 py-1 text-sm font-bold text-white cursor-pointer">ก++</button>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center rounded-xl overflow-hidden border border-white/25 bg-slate-900/30" title="ปรับขนาดตัวอักษรสำหรับมือถือ/แท็บเล็ต">
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="hidden sm:inline-flex items-center rounded-xl overflow-hidden border border-white/25 bg-slate-900/30" title="ปรับขนาดตัวอักษรสำหรับมือถือ/แท็บเล็ต">
             <button type="button" onclick="setFontScale('normal')" id="font-btn-normal" class="px-2 py-1 text-xs font-bold bg-white text-teal-900 cursor-pointer">ก</button>
             <button type="button" onclick="setFontScale('lg')" id="font-btn-lg" class="px-2 py-1 text-sm font-bold text-white hover:bg-white/15 cursor-pointer">ก+</button>
             <button type="button" onclick="setFontScale('xl')" id="font-btn-xl" class="px-2 py-1 text-base font-bold text-white hover:bg-white/15 cursor-pointer">ก++</button>
           </div>
-          <span id="headerUserBadge" class="text-xs glass-pill px-3 py-1.5 rounded-full font-semibold">👤 ผู้ใช้งาน</span>
-          <span id="syncStatus" class="text-[11px] bg-slate-900/35 px-2.5 py-1 rounded-full">กำลังเตรียมข้อมูล...</span>
-          <button id="refreshOrResetBtn" onclick="handleRefreshOrReset()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer">↻ รีเซ็ตตัวอย่าง</button>
-          <button onclick="logoutSystem()" class="text-xs bg-rose-500/85 hover:bg-rose-600 px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer">🚪 ออกจากระบบ</button>
+          <span id="headerUserBadge" class="text-[11px] sm:text-xs glass-pill px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold truncate max-w-[210px] sm:max-w-none">👤 ผู้ใช้งาน</span>
+          <span id="syncStatus" class="text-[10px] sm:text-[11px] bg-slate-900/35 px-2.5 py-1 rounded-full truncate max-w-full">กำลังเตรียมข้อมูล...</span>
+          <div class="flex items-center gap-1.5 ml-auto sm:ml-0">
+            <button id="refreshOrResetBtn" onclick="handleRefreshOrReset()" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-semibold transition cursor-pointer">↻ รีเฟรช</button>
+            <button onclick="logoutSystem()" class="text-[11px] sm:text-xs bg-rose-500/85 hover:bg-rose-600 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-semibold transition cursor-pointer">🚪 ออก</button>
+          </div>
         </div>
       </div>
 
-      <!-- แถบเมนู 6 แท็บ -->
-      <div class="bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-700">
-        <div class="max-w-7xl mx-auto px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar">
-          <button id="btn-tab-dash" onclick="switchTab('dash')" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">📊 แดชบอร์ดผู้บริหาร</button>
-          <button id="btn-tab-osm" onclick="switchTab('osm')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📱 อสม. เช็กชื่อลงพื้นที่</button>
-          <button id="btn-tab-print" onclick="switchTab('print')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🖨️ พิมพ์ใบรายชื่อ & แบบฟอร์ม A4</button>
-          <button id="btn-tab-reports" onclick="switchTab('reports')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📑 รายงาน 5 แบบ (พิมพ์/ส่งออก)</button>
-          <button id="btn-tab-staff" onclick="switchTab('staff')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🩺 เจ้าหน้าที่บันทึกผลตรวจ</button>
-          <button id="btn-tab-admin" onclick="switchTab('admin')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">⚙️ แอดมินหลังบ้าน</button>
+      <!-- แถบเมนู 6 แท็บ (ติดขอบบนเฉพาะตอนเลื่อนบนมือถือเพื่อให้สลับหน้าง่าย) -->
+      <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-2 sm:px-3 py-1.5 sm:py-2 flex gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+          <button id="btn-tab-dash" onclick="switchTab('dash')" class="tab-btn active px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">📊 แดชบอร์ด</button>
+          <button id="btn-tab-osm" onclick="switchTab('osm')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📱 อสม. เช็กชื่อ</button>
+          <button id="btn-tab-print" onclick="switchTab('print')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🖨️ พิมพ์ฟอร์ม A4</button>
+          <button id="btn-tab-reports" onclick="switchTab('reports')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📑 รายงาน 5 แบบ</button>
+          <button id="btn-tab-staff" onclick="switchTab('staff')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🩺 บันทึกผลตรวจ</button>
+          <button id="btn-tab-admin" onclick="switchTab('admin')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">⚙️ แอดมิน</button>
         </div>
       </div>
     </header>
@@ -403,10 +420,10 @@
             <span class="text-xs text-slate-500">คำนวณร้อยละจากเป้าหมายจริงในเขตพื้นที่รับผิดชอบ</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-sm border-collapse">
-              <thead class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white text-xs">
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white text-xs whitespace-nowrap">
                 <tr>
-                  <th class="px-3 py-2.5 text-center">ชุมชน</th>
+                  <th class="px-3 py-2.5 text-left sticky left-0 bg-teal-700 z-10">ชุมชน</th>
                   <th class="px-2 py-2.5 text-center">อสม. (คน)</th>
                   <th class="px-2 py-2.5 text-center">เป้าหมายจริง</th>
                   <th class="px-2 py-2.5 text-center">คัดออก</th>
@@ -1323,7 +1340,7 @@
     };
 
     // ใส่ลิงก์ Google Apps Script Web App (/exec) ตรงนี้ได้เลยหากต้องการให้ทุกเครื่องเชื่อมต่ออัตโนมัติ
-    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1_gM8RAgXC4Xkr0KOWdweK_1GMB3MuzJ4UOM0plTvDvc4E9i6Y9IKgw3aIInkfXhO2Q/exec';
+    const DEFAULT_GAS_API_URL = '';
     const IS_GAS_IFRAME = Boolean(window.google && google.script && google.script.run);
     const STAFF_PIN = '2570';
 
@@ -1408,6 +1425,8 @@
       const connected = isBackendConnected();
       const demoBanner = document.getElementById('demoBanner');
       if (demoBanner) demoBanner.classList.toggle('hidden', connected);
+      const apiWrap = document.getElementById('apiSettingsWrap');
+      if (apiWrap) apiWrap.classList.toggle('hidden', Boolean(DEFAULT_GAS_API_URL.trim()) || IS_GAS_IFRAME);
       const btn = document.getElementById('refreshOrResetBtn');
       if (btn) btn.textContent = connected ? '↻ รีเฟรชข้อมูล' : '↻ รีเซ็ตตัวอย่าง';
     }
@@ -1430,13 +1449,10 @@
     async function runGasPingCheck() {
       const statusBox = document.getElementById('gasConnStatus');
       if (!statusBox) return;
-      statusBox.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-amber-50 border-amber-200 text-amber-800';
-      statusBox.textContent = '⏳ กำลังตรวจสอบการเชื่อมต่อฐานข้อมูล Google Sheets...';
       try {
         const res = await gasCall('pingTest');
         if (res && res.success) {
-          statusBox.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold';
-          statusBox.textContent = '🟢 เชื่อมต่อ Google Sheets สำเร็จ (' + Number(res.totalRows || 0).toLocaleString() + ' ราย พร้อมใช้งาน)';
+          statusBox.classList.add('hidden');
         } else {
           statusBox.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-700 font-semibold';
           statusBox.textContent = '🔴 เชื่อมต่อไม่สำเร็จ: ' + ((res && res.message) || 'ไม่ทราบสาเหตุ');
@@ -1601,7 +1617,6 @@
       appBooted = true;
       const statusBox = document.getElementById('gasConnStatus');
       try {
-        if (statusBox) statusBox.textContent = '⏳ สคริปต์หลักทำงานแล้ว กำลังเตรียมข้อมูล...';
         setFontScale(safeStorageGet('pcc4_font_scale', 'normal'));
         updateConnectionModeUI();
         const connected = isBackendConnected();
@@ -2044,8 +2059,8 @@
         notifyPctData.push(inA.length > 0 ? Number(((notC / inA.length) * 100).toFixed(1)) : 0);
 
         tableHtml += `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold text-slate-800">${esc(c)}</td>
+          <tr class="hover:bg-slate-50 whitespace-nowrap">
+            <td class="px-3 py-2 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-100">${esc(c)}</td>
             <td class="px-2 py-2 text-center text-teal-700 font-semibold">${osmCnt || '-'}</td>
             <td class="px-2 py-2 text-right font-bold">${inA.length.toLocaleString()}</td>
             <td class="px-2 py-2 text-right text-slate-400">${outC.toLocaleString()}</td>
