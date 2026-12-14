@@ -2129,10 +2129,12 @@
           </div>`;
       }
 
-      // การ์ดสรุปกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก
+      // การ์ดสรุปกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก (นับเฉพาะที่มีชื่อชุมชนใน 10 ชุมชนทีม 4)
       const tbRiskCardEl = document.getElementById('tbRiskSummaryCard');
       if (tbRiskCardEl) {
-        const rs = calcTbRisk10Stats(inAreaRows);
+        const team10InArea = inAreaRows.filter(r => TEN_COMMUNITIES.includes(r[I.COMM]));
+        const tbTarget10 = team10InArea.filter(hasTB).length;
+        const rs = calcTbRisk10Stats(team10InArea);
         const items13 = [
           { code: '(1)', title: 'เบาหวาน DM (HbA1c >7 / FBS >150)', stat: rs.dmHigh, bg: 'bg-orange-50/80 border-orange-200 text-orange-950', numCol: 'text-orange-700' },
           { code: '(2)', title: 'โรคไตเรื้อรัง CKD ระยะ 3 – 5', stat: rs.ckd, bg: 'bg-emerald-50/80 border-emerald-200 text-emerald-950', numCol: 'text-emerald-700' },
@@ -2151,8 +2153,8 @@
         tbRiskCardEl.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-heading font-bold text-amber-900 text-sm md:text-base">🫁 เป้าหมายและผลงาน X-ray ปอด (TB) แยกตามกลุ่มเสี่ยง 10 กลุ่ม (แบบรายงานอำเภอเมืองพิษณุโลก)</h2>
-              <p class="text-[11px] text-slate-500">เป้าหมาย TB ในเขต ${tbTarget.toLocaleString()} ราย • เมื่อหาข้อมูลกลุ่ม 4–10 มาเพิ่มในฐานข้อมูล ตัวเลขจะอัปเดตลงช่องให้อัตโนมัติ${rs.otherTb.target > 0 ? ' (ยังไม่ระบุกลุ่มย่อย: ' + rs.otherTb.target.toLocaleString() + ' ราย)' : ''}</p>
+              <h2 class="font-heading font-bold text-amber-900 text-sm md:text-base">🫁 เป้าหมายและผลงาน X-ray ปอด (TB) แยกตามกลุ่มเสี่ยง 10 กลุ่ม (เฉพาะ 10 ชุมชนทีม 4)</h2>
+              <p class="text-[11px] text-slate-500">เป้าหมาย TB ในเขต (10 ชุมชน) <b>${tbTarget10.toLocaleString()} ราย</b> • ไม่รวมรายชื่อที่ยังไม่ระบุชุมชน${rs.otherTb.target > 0 ? ' (ยังไม่ระบุกลุ่มย่อย: ' + rs.otherTb.target.toLocaleString() + ' ราย)' : ''}</p>
             </div>
             <button onclick="switchTab('reports'); setReportMode('tb_risk_5');" class="text-xs bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-xl font-semibold shadow-sm cursor-pointer">
               📑 เปิดตารางรายงาน 10 กลุ่ม (แบบอำเภอ)
@@ -3331,7 +3333,7 @@
         });
 
         const csvRows = [];
-        const teamInArea = base.filter(isInArea);
+        const teamInArea = base.filter(r => isInArea(r) && TEN_COMMUNITIES.includes(r[I.COMM]));
         const makeRowArr = (label, st) => {
           const arr = [label];
           groupCols.forEach(g => {
@@ -3340,7 +3342,7 @@
           return arr;
         };
 
-        csvRows.push(makeRowArr(comm === 'ALL' ? 'รวมทั้งหมด PCC 2 ทีม 4' : 'รวม ' + comm, calcTbRisk10Stats(teamInArea)));
+        csvRows.push(makeRowArr(comm === 'ALL' ? 'รวมทั้งหมด PCC 2 ทีม 4 (10 ชุมชน)' : 'รวม ' + comm, calcTbRisk10Stats(teamInArea)));
         if (comm === 'ALL') {
           comms.forEach((c, idx) => {
             const cRows = base.filter(r => r[I.COMM] === c && isInArea(r));
