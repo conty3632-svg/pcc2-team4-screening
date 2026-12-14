@@ -253,241 +253,227 @@
 
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
-            <input id="gateUsername" type="text" autocomplete="username" placeholder="กรอกชื่อผู้ใช้ (Username)" onkeydown="if(event.key==='Enter') handleSystemLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้ใช้ (Username)</label>
+            <input id="gateUsername" type="text" placeholder="กรอกชื่อผู้ใช้ (Username)" onkeydown="if(event.key==='Enter') handleSystemLogin()" class="w-full border-2 border-slate-200 focus:border-teal-600 rounded-2xl px-4 py-3 text-base outline-none transition">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่าน (Password)</label>
             <div class="relative">
-              <input id="gatePassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน (Password)" onkeydown="if(event.key==='Enter') handleSystemLogin()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <button type="button" onclick="toggleGatePassword()" class="absolute inset-y-0 right-2.5 flex items-center text-slate-400 hover:text-slate-700 text-sm cursor-pointer" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
+              <input id="gatePassword" type="password" placeholder="กรอกรหัสผ่าน (Password)" onkeydown="if(event.key==='Enter') handleSystemLogin()" class="w-full border-2 border-slate-200 focus:border-teal-600 rounded-2xl px-4 py-3 pr-11 text-base outline-none transition">
+              <button type="button" onclick="toggleGatePassword()" title="แสดง/ซ่อนรหัสผ่าน" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-lg cursor-pointer">👁️</button>
             </div>
           </div>
+          <label class="flex items-center justify-center gap-2 text-xs text-slate-600 cursor-pointer select-none pt-1">
+            <input type="checkbox" id="gateRememberMe" checked class="w-4 h-4 accent-teal-700 rounded cursor-pointer">
+            <span>จำการเข้าสู่ระบบในเครื่องนี้ (ไม่ต้องกรอกรหัสซ้ำ)</span>
+          </label>
         </div>
 
         <p id="gateLoginError" class="text-xs text-rose-600 text-center font-semibold hidden"></p>
 
-        <label class="flex items-center justify-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-          <input id="gateRememberMe" type="checkbox" checked class="w-4 h-4 accent-teal-700 rounded">
-          <span>จำการเข้าสู่ระบบในเครื่องนี้ (ไม่ต้องกรอกรหัสซ้ำ)</span>
-        </label>
-
-        <button id="gateLoginBtn" type="button" onclick="handleSystemLogin(false)" class="w-full bg-gradient-to-r from-teal-700 to-cyan-700 hover:from-teal-800 hover:to-cyan-800 text-white py-3 rounded-xl font-bold text-sm shadow-md transition cursor-pointer disabled:opacity-60">
+        <button id="gateLoginBtn" onclick="handleSystemLogin()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-700 to-cyan-700 hover:from-teal-800 hover:to-cyan-800 text-white font-bold text-base shadow-lg cursor-pointer transition">
           🔓 เข้าสู่ระบบ
         </button>
 
-        <!-- ตั้งค่าลิงก์ Google Apps Script Web App API (ซ่อนอัตโนมัติเมื่อฝังลิงก์แล้ว) -->
-        <div id="apiSettingsWrap" class="pt-1 hidden">
-          <button type="button" onclick="toggleApiUrlBox()" class="w-full text-[11px] text-slate-500 hover:text-teal-700 underline cursor-pointer">
-            ⚙️ ตั้งค่า / เปลี่ยนลิงก์เชื่อมต่อฐานข้อมูล (Web App URL)
+        <div id="apiSettingsWrap" class="pt-1 border-t border-slate-100">
+          <button type="button" onclick="toggleApiUrlBox()" class="w-full text-[11px] text-slate-500 hover:text-teal-700 font-semibold flex items-center justify-center gap-1 cursor-pointer">
+            <span>⚙️</span> <span class="underline">ตั้งค่า / เปลี่ยนลิงก์เชื่อมต่อฐานข้อมูล (Web App URL)</span>
           </button>
-          <div id="apiUrlBox" class="hidden mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <label class="block text-[11px] font-semibold text-slate-700">วางลิงก์ Google Apps Script Web App (/exec):</label>
-            <input id="gasApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <div class="flex justify-end gap-1.5">
-              <button type="button" onclick="saveGasApiUrl()" class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer">บันทึกและเชื่อมต่อ</button>
+          <div id="apiUrlBox" class="hidden mt-2 p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              นำลิงก์ <b>Web App URL (ลงท้ายด้วย /exec)</b> ที่ได้จากการ Deploy Google Apps Script มาวางที่นี่:
             </div>
+            <input id="gasApiUrlInput" type="url" placeholder="https://script.google.com/macros/s/...../exec" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-mono">
+            <button type="button" onclick="saveGasApiUrl()" class="w-full py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold cursor-pointer">
+              💾 บันทึกและเชื่อมต่อ
+            </button>
           </div>
         </div>
 
-        <!-- แถบตรวจสอบสถานะการเชื่อมต่อ (ซ่อนอัตโนมัติเมื่อเชื่อมต่อสำเร็จ โชว์เฉพาะเมื่อมีปัญหา) -->
-        <div id="gasConnStatus" class="hidden text-xs text-center px-3 py-2 rounded-xl border bg-slate-50 border-slate-200 text-slate-600">
-          ⏳ กำลังเตรียมระบบและตรวจสอบการเชื่อมต่อ...
+        <div id="gasConnStatus" class="text-xs text-center px-3 py-2 rounded-xl border bg-slate-50 border-slate-200 text-slate-500">
+          ⏳ กำลังตรวจสอบการเชื่อมต่อฐานข้อมูล...
         </div>
       </div>
     </div>
   </div>
-  <script>
-    window.__MAIN_SCRIPT_OK = false;
-    window.__SCRIPT_PART = 0;
-    window.onerror = function(msg, src, line, col) {
-      var st = document.getElementById('gasConnStatus');
-      if (st) {
-        st.classList.remove('hidden');
-        st.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-700 font-semibold';
-        st.textContent = '🔴 พบข้อผิดพลาด JS [ส่วนที่ ' + window.__SCRIPT_PART + ']: ' + msg + (line ? ' (บรรทัด ' + line + (col ? ':' + col : '') + ')' : '');
-      }
-      return false;
-    };
-    (function() {
-      setTimeout(function() {
-        if (!window.__MAIN_SCRIPT_OK) {
-          var s = document.getElementById('gasConnStatus');
-          if (s && s.textContent.indexOf('🔴') === -1) {
-            s.classList.remove('hidden');
-            s.className = 'text-xs text-center px-3 py-2 rounded-xl border bg-rose-50 border-rose-200 text-rose-700 font-semibold';
-            s.textContent = '🔴 สคริปต์หลักไม่ทำงาน [หยุดที่ส่วนที่ ' + window.__SCRIPT_PART + '] (กรุณาเช็กว่าอัปโหลด index.html ครบสมบูรณ์)';
-          }
-        }
-      }, 3000);
-    })();
-  </script>
 
-  <!-- ==================== หน้าแอปหลักหลังเข้าสู่ระบบ (#appShell) ==================== -->
+  <!-- ==================== ตัวแอปหลัก (แสดงเมื่อ Login ผ่านแล้ว) ==================== -->
   <div id="appShell" class="hidden">
 
-    <!-- แถบแจ้งเตือนโหมดตัวอย่าง (ซ่อนอัตโนมัติเมื่อเชื่อมต่อ Web App API จริง) -->
-    <div id="demoBanner" class="no-print bg-amber-50 border-b border-amber-200 text-amber-900 text-xs px-4 py-1.5 text-center font-medium">
+    <!-- แถบแจ้งเตือนโหมดตัวอย่าง (แสดงเฉพาะเมื่อยังไม่ได้ใส่ลิงก์ API) -->
+    <div id="demoBanner" class="no-print hidden bg-amber-100 border-b border-amber-300 text-amber-950 text-xs px-4 py-1.5 text-center font-semibold">
       💡 โหมดตัวอย่างจำลองข้อมูล (ยังไม่ได้เชื่อมต่อลิงก์ Web App API) • กด "⚙️ ตั้งค่าลิงก์เชื่อมต่อฐานข้อมูล" ในหน้าเข้าสู่ระบบเพื่อเชื่อม Google Sheets จริง
     </div>
 
-    <!-- แถบหัวระบบ -->
-    <header class="no-print mobile-compact-header bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-800 text-white shadow-xl sm:sticky sm:top-0 z-30">
-      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl glass-pill flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-md">🏥</div>
-            <div class="min-w-0">
-              <h1 class="font-heading text-sm sm:text-base md:text-lg font-bold leading-tight truncate">
-                ระบบติดตามคัดกรอง X-ray ปอด & ไวรัสตับอักเสบ B-C
-              </h1>
-              <p class="text-[11px] sm:text-xs text-cyan-100 truncate">
-                ศสม.พิษณุโลก • PCC 2 ทีม 4 • <span id="headerFiscalYear" class="font-semibold text-amber-200">ปีงบ 2570</span>
+    <!-- แถบแจ้งข้อผิดพลาดหน้าเว็บ (แสดงเฉพาะกรณีเกิด error) -->
+    <div id="appErrorBanner" class="no-print hidden bg-rose-600 text-white text-xs px-4 py-2 text-center font-bold"></div>
+
+    <!-- Header -->
+    <header class="no-print mobile-compact-header bg-gradient-to-r from-teal-800 via-cyan-800 to-indigo-800 text-white shadow-lg sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 sm:gap-3">
+          <div class="flex items-start sm:items-center gap-2.5 sm:gap-3">
+            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl glass-pill flex items-center justify-center text-xl sm:text-2xl shadow-inner shrink-0 mt-0.5 sm:mt-0">🏥</div>
+            <div class="min-w-0 flex-1">
+              <h1 class="font-heading text-base sm:text-xl font-bold tracking-tight leading-snug">ระบบติดตามคัดกรอง X-ray ปอด & ไวรัสตับอักเสบ B-C</h1>
+              <p class="text-[11px] sm:text-xs text-cyan-100 leading-snug mt-0.5">
+                ศูนย์สุขภาพเมือง พิษณุโลก • คลินิกหมอครอบครัว PCC 2 ทีม 4 • <span id="headerFiscalYear" class="font-bold text-amber-300">ปีงบประมาณ พ.ศ. 2570</span>
               </p>
-              <p class="hidden sm:block text-[11px] text-cyan-200/90">แพทย์ประจำทีม: พญ.วริศรา ตั้งตระกูล (นายแพทย์ชำนาญการพิเศษ)</p>
+              <p class="text-[10px] sm:text-[11px] text-teal-100/90 mt-0.5">แพทย์ประจำทีม: พญ.วริศรา ตั้งตระกูล (นายแพทย์ชำนาญการพิเศษ)</p>
             </div>
           </div>
-          <div class="inline-flex sm:hidden items-center rounded-lg overflow-hidden border border-white/25 bg-slate-900/30 shrink-0">
-            <button type="button" onclick="setFontScale('normal')" class="px-1.5 py-1 text-[11px] font-bold bg-white text-teal-900 cursor-pointer">ก</button>
-            <button type="button" onclick="setFontScale('lg')" class="px-1.5 py-1 text-xs font-bold text-white cursor-pointer">ก+</button>
-            <button type="button" onclick="setFontScale('xl')" class="px-1.5 py-1 text-sm font-bold text-white cursor-pointer">ก++</button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div class="hidden sm:inline-flex items-center rounded-xl overflow-hidden border border-white/25 bg-slate-900/30" title="ปรับขนาดตัวอักษรสำหรับมือถือ/แท็บเล็ต">
-            <button type="button" onclick="setFontScale('normal')" id="font-btn-normal" class="px-2 py-1 text-xs font-bold bg-white text-teal-900 cursor-pointer">ก</button>
-            <button type="button" onclick="setFontScale('lg')" id="font-btn-lg" class="px-2 py-1 text-sm font-bold text-white hover:bg-white/15 cursor-pointer">ก+</button>
-            <button type="button" onclick="setFontScale('xl')" id="font-btn-xl" class="px-2 py-1 text-base font-bold text-white hover:bg-white/15 cursor-pointer">ก++</button>
-          </div>
-          <span id="headerUserBadge" class="text-[11px] sm:text-xs glass-pill px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold truncate max-w-[210px] sm:max-w-none">👤 ผู้ใช้งาน</span>
-          <span id="syncStatus" class="text-[10px] sm:text-[11px] bg-slate-900/35 px-2.5 py-1 rounded-full truncate max-w-full">กำลังเตรียมข้อมูล...</span>
-          <div class="flex items-center gap-1.5 ml-auto sm:ml-0">
-            <button id="refreshOrResetBtn" onclick="handleRefreshOrReset()" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-semibold transition cursor-pointer">↻ รีเฟรช</button>
-            <button onclick="logoutSystem()" class="text-[11px] sm:text-xs bg-rose-500/85 hover:bg-rose-600 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl font-semibold transition cursor-pointer">🚪 ออก</button>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1 lg:pt-0 border-t border-white/15 lg:border-t-0">
+            <div class="inline-flex rounded-full glass-pill overflow-hidden shrink-0" title="ปรับขนาดตัวอักษรให้อ่านง่าย">
+              <button id="font-btn-normal" onclick="setFontScale('normal')" class="px-2 py-1 text-xs font-bold bg-white text-teal-900 cursor-pointer">ก</button>
+              <button id="font-btn-lg" onclick="setFontScale('lg')" class="px-2 py-1 text-sm font-bold text-white hover:bg-white/15 cursor-pointer">ก+</button>
+              <button id="font-btn-xl" onclick="setFontScale('xl')" class="px-2 py-1 text-base font-bold text-white hover:bg-white/15 cursor-pointer">ก++</button>
+            </div>
+            <span id="headerUserBadge" class="text-[11px] sm:text-xs glass-pill px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold text-white truncate max-w-[230px] sm:max-w-none">👤 โหมดผู้ใช้งาน</span>
+            <span id="syncStatus" class="text-[11px] sm:text-xs glass-pill px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-emerald-200 font-medium truncate max-w-[260px] sm:max-w-none">● ปีงบ 2570 • 5,085 ราย • อสม. 108 คน</span>
+            <button id="refreshOrResetBtn" onclick="handleRefreshOrReset()" class="text-[11px] sm:text-xs bg-white/15 hover:bg-white/25 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold transition cursor-pointer shrink-0">↻ รีเฟรชข้อมูล</button>
+            <button onclick="logoutSystem()" class="text-[11px] sm:text-xs bg-rose-500/90 hover:bg-rose-600 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full font-semibold transition cursor-pointer shadow-sm shrink-0">🚪 ออกจากระบบ</button>
           </div>
         </div>
       </div>
 
-      <!-- แถบเมนู 6 แท็บ (ติดขอบบนเฉพาะตอนเลื่อนบนมือถือเพื่อให้สลับหน้าง่าย) -->
-      <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 text-slate-700 shadow-sm">
-        <div class="max-w-7xl mx-auto px-2 sm:px-3 py-1.5 sm:py-2 flex gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
-          <button id="btn-tab-dash" onclick="switchTab('dash')" class="tab-btn active px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">📊 แดชบอร์ด</button>
-          <button id="btn-tab-osm" onclick="switchTab('osm')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📱 อสม. เช็กชื่อ</button>
-          <button id="btn-tab-print" onclick="switchTab('print')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🖨️ พิมพ์ฟอร์ม A4</button>
-          <button id="btn-tab-reports" onclick="switchTab('reports')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📑 รายงาน 5 แบบ</button>
-          <button id="btn-tab-staff" onclick="switchTab('staff')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🩺 บันทึกผลตรวจ</button>
-          <button id="btn-tab-admin" onclick="switchTab('admin')" class="tab-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">⚙️ แอดมิน</button>
+      <!-- Navigation Bar -->
+      <nav class="bg-white/95 backdrop-blur border-b border-slate-200 text-slate-700 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 flex gap-1.5 py-2 overflow-x-auto no-scrollbar">
+          <button onclick="switchTab('dash')" id="btn-tab-dash" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">📊 แดชบอร์ดผู้บริหาร</button>
+          <button onclick="switchTab('osm')" id="btn-tab-osm" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📱 อสม. เช็กชื่อลงพื้นที่</button>
+          <button onclick="switchTab('print')" id="btn-tab-print" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🖨️ พิมพ์ใบรายชื่อ & แบบฟอร์ม A4</button>
+          <button onclick="switchTab('reports')" id="btn-tab-reports" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📑 รายงาน 6 แบบ (พิมพ์/ส่งออก)</button>
+          <button onclick="switchTab('staff')" id="btn-tab-staff" class="tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🩺 เจ้าหน้าที่บันทึกผลตรวจ</button>
+          <button onclick="switchTab('admin')" id="btn-tab-admin" class="tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">⚙️ แอดมินหลังบ้าน</button>
         </div>
-      </div>
+      </nav>
     </header>
 
-    <!-- พื้นที่เนื้อหา 6 แท็บ -->
-    <main class="max-w-7xl mx-auto px-3 md:px-4 pt-4">
-      <div id="appErrorBanner" class="no-print hidden mb-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-4 py-2.5 rounded-xl"></div>
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
 
-      <!-- ==================== หน้า 1: แดชบอร์ดผู้บริหาร ==================== -->
-      <section id="tab-dash" class="no-print space-y-4">
-        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="font-bold text-teal-800 text-sm">ตัวกรองภาพรวม:</span>
-            <select id="dashCommunity" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50"></select>
-            <select id="dashChartMode" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm bg-slate-50">
+      <!-- ==================== 1. แดชบอร์ดผู้บริหาร ==================== -->
+      <section id="tab-dash" class="space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">ตัวกรองภาพรวม:</span>
+            <select id="dashCommunity" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold text-slate-800"></select>
+            <select id="dashChartMode" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-medium text-slate-700">
               <option value="both">กราฟ: เปรียบเทียบผลงาน TB vs ตับ B-C</option>
-              <option value="tb">กราฟ: เจาะลึกงาน X-ray ปอด (TB)</option>
-              <option value="hep">กราฟ: เจาะลึกงานไวรัสตับ B-C</option>
+              <option value="tb">กราฟ: เฉพาะผลงาน X-ray ปอด (TB)</option>
+              <option value="hep">กราฟ: เฉพาะผลงานไวรัสตับ B-C</option>
             </select>
           </div>
-          <div id="dashTeamSummary" class="text-xs text-slate-600 bg-teal-50 border border-teal-100 px-3 py-1.5 rounded-xl"></div>
+          <div id="dashTeamSummary" class="text-xs bg-teal-50 text-teal-900 border border-teal-200 px-3 py-1.5 rounded-xl font-medium"></div>
         </div>
 
         <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
 
+        <!-- กล่องสรุปเป้าหมายและผลงาน X-ray ปอด (TB) แยก 10 กลุ่มเสี่ยงตามแบบรายงานอำเภอ -->
+        <div id="tbRiskSummaryCard" class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200/90 space-y-3"></div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="lg:col-span-2 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-            <h2 class="font-heading font-bold text-slate-800 mb-2 text-sm md:text-base">ความคืบหน้าการคัดกรองแยกรายชุมชน (เป้าหมายจริงในเขต)</h2>
-            <div class="h-72 md:h-80"><canvas id="communityChart"></canvas></div>
+            <h2 class="font-heading font-bold text-slate-800 text-sm md:text-base mb-3">ความคืบหน้าการคัดกรองแยกรายชุมชน (เป้าหมายจริงในเขต)</h2>
+            <div class="h-64"><canvas id="communityChart"></canvas></div>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-            <h2 class="font-heading font-bold text-slate-800 mb-2 text-sm md:text-base">สัดส่วนผลการคัดกรอง X-ray & ไวรัสตับ</h2>
-            <div class="h-72 md:h-80"><canvas id="outcomeChart"></canvas></div>
+            <h2 class="font-heading font-bold text-slate-800 text-sm md:text-base mb-3">สัดส่วนผลการคัดกรอง X-ray & ไวรัสตับ</h2>
+            <div class="h-64"><canvas id="outcomeChart"></canvas></div>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap justify-between items-center gap-2">
-            <h2 class="font-heading font-bold text-slate-800 text-sm md:text-base">ตารางสรุปผลงานแยกตามชุมชน (หักนอกเขต/ย้าย/เสียชีวิตอัตโนมัติ)</h2>
-            <span class="text-xs text-slate-500">คำนวณร้อยละจากเป้าหมายจริงในเขตพื้นที่รับผิดชอบ</span>
+          <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-heading font-bold text-slate-800 text-sm md:text-base">ตารางสรุปผลงานแยกตาม 10 ชุมชนในความรับผิดชอบ (คลิกแถวเพื่อกรองดูรายชุมชน)</h2>
+              <p class="text-[11px] text-slate-400 sm:hidden">👈 เลื่อนตารางซ้าย-ขวาเพื่อดูตัวเลขทั้งหมด 👉</p>
+            </div>
+            <span class="text-xs text-slate-500">* คัดออก = นอกเขต / ย้าย / เสียชีวิต / ปฏิเสธ</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm border-collapse">
-              <thead class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white text-xs whitespace-nowrap">
+            <table class="w-full text-xs sm:text-sm text-left whitespace-nowrap">
+              <thead class="bg-gradient-to-r from-teal-700 to-cyan-700 text-white">
                 <tr>
-                  <th class="px-3 py-2.5 text-left sticky left-0 bg-teal-700 z-10">ชุมชน</th>
+                  <th class="px-3 py-2.5 sticky left-0 z-10 bg-teal-700">ชุมชน</th>
                   <th class="px-2 py-2.5 text-center">อสม. (คน)</th>
-                  <th class="px-2 py-2.5 text-center">เป้าหมายจริง</th>
-                  <th class="px-2 py-2.5 text-center">คัดออก</th>
-                  <th class="px-2 py-2.5 text-center">แจ้งนัดแล้ว</th>
-                  <th class="px-2 py-2.5 text-center">เป้า X-ray</th>
-                  <th class="px-2 py-2.5 text-center">X-ray แล้ว (%)</th>
-                  <th class="px-2 py-2.5 text-center">เป้า ตับ B-C</th>
-                  <th class="px-2 py-2.5 text-center">ตรวจตับแล้ว (%)</th>
-                  <th class="px-2 py-2.5 text-center">คีย์ KTB แล้ว</th>
+                  <th class="px-2 py-2.5 text-right">เป้าหมายจริง</th>
+                  <th class="px-2 py-2.5 text-right">คัดออก</th>
+                  <th class="px-2 py-2.5 text-right">แจ้งนัดแล้ว</th>
+                  <th class="px-2 py-2.5 text-right">เป้า TB</th>
+                  <th class="px-2 py-2.5 text-right">X-ray แล้ว</th>
+                  <th class="px-2 py-2.5 text-right">เป้า ตับ B-C</th>
+                  <th class="px-2 py-2.5 text-right">ตรวจตับแล้ว</th>
+                  <th class="px-2 py-2.5 text-right">คีย์ KTB</th>
                 </tr>
               </thead>
-              <tbody id="dashTableBody" class="divide-y divide-slate-200"></tbody>
+              <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ==================== หน้า 2: อสม. เช็กชื่อลงพื้นที่ ==================== -->
-      <section id="tab-osm" class="no-print hidden space-y-3">
+      <!-- ==================== 2. อสม. เช็กชื่อลงพื้นที่ ==================== -->
+      <section id="tab-osm" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-heading font-bold text-teal-800">📱 ค้นหาและเช็กชื่อลงพื้นที่สำหรับ อสม. (เชื่อมรายชื่อ อสม. 108 คน)</h2>
-            <span id="osmResultCount" class="text-xs text-teal-700 bg-teal-50 px-3 py-1 rounded-full font-semibold"></span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">1. เลือกชุมชน</label>
+              <select id="osmCommunity" onchange="onOsmCommunityChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">2. เลือก อสม. ผู้รับผิดชอบ</label>
+              <select id="osmFilterPerson" onchange="renderOsmList(false)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold text-teal-900"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">3. กลุ่มสิทธิคัดกรอง</label>
+              <select id="osmType" onchange="renderOsmList(false)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
+                <option value="ALL">ทุกกลุ่มสิทธิ</option>
+                <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray ปอด + ตับ B-C (ได้ 2 อย่าง)</option>
+                <option value="เฉพาะ X-ray ปอด (TB)">เฉพาะ X-ray ปอด (TB)</option>
+                <option value="เฉพาะ ตับ B-C">เฉพาะ ไวรัสตับ B-C</option>
+                <option value="HEPB_SUCCESS">เฉพาะกลุ่มตับ B (Success)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">4. สถานะการแจ้งนัด</label>
+              <select id="osmNotifyFilter" onchange="renderOsmList(false)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
+                <option value="ALL">ทุกสถานะ</option>
+                <option value="ยังไม่แจ้ง">ยังไม่แจ้ง (ต้องตาม)</option>
+                <option value="DONE">แจ้งนัดแล้ว / ฝากญาติ</option>
+                <option value="ไม่พบตัว">ไม่พบตัว</option>
+                <option value="OUT">อยู่นอกเขต / ย้าย / เสียชีวิต</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">5. ค้นหาชื่อ / บ้านเลขที่ / เบอร์โทร</label>
+              <input id="osmSearch" oninput="renderOsmList(false)" type="text" placeholder="พิมพ์ชื่อ, ซอย, CID..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            <select id="osmCommunity" onchange="onOsmCommunityChange()" class="border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
-            <select id="osmFilterPerson" onchange="renderOsmList()" class="border border-teal-300 rounded-xl px-2.5 py-2 text-sm bg-teal-50/40"></select>
-            <select id="osmType" onchange="renderOsmList()" class="border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
-              <option value="ALL">ทุกประเภทสิทธิ</option>
-              <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray ปอด + ตับ B-C</option>
-              <option value="เฉพาะ X-ray ปอด (TB)">เฉพาะ X-ray ปอด (TB)</option>
-              <option value="เฉพาะ ตับ B-C">เฉพาะ ตับ B-C</option>
-              <option value="HEPB_SUCCESS">เฉพาะ ตับ B (Success)</option>
-            </select>
-            <select id="osmNotifyFilter" onchange="renderOsmList()" class="border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
-              <option value="ALL">ทุกสถานะการแจ้งนัด</option>
-              <option value="ยังไม่แจ้ง">ยังไม่แจ้ง</option>
-              <option value="DONE">แจ้งแล้ว (ถึงมือ/ฝากญาติ)</option>
-              <option value="ไม่พบตัว">ไม่พบตัว</option>
-              <option value="OUT">นอกเขต / ย้าย / เสียชีวิต</option>
-            </select>
-            <input id="osmSearch" type="text" oninput="renderOsmList()" placeholder="ค้นหา ชื่อ, บ้านเลขที่, CID..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+            <span id="osmResultCount">กำลังโหลดรายชื่อ...</span>
+            <span>💡 กดปุ่ม <b>"✏️ เช็กชื่อ / อัปเดต"</b> เพื่อบันทึก หรือกดปุ่ม <b>"🖨️ ฟอร์ม A4"</b> เพื่อพิมพ์ใบส่งตรวจรายบุคคล</span>
           </div>
         </div>
 
         <div id="osmCards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         <div id="osmLoadMoreWrap" class="text-center hidden pt-2">
-          <button onclick="loadMoreOsm()" class="bg-white border border-teal-600 text-teal-700 hover:bg-teal-50 px-5 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">แสดงรายชื่อเพิ่มเติม</button>
+          <button onclick="loadMoreOsm()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold px-6 py-2.5 rounded-xl shadow-sm text-sm cursor-pointer">แสดงรายชื่อเพิ่มเติม (+40 รายการ)</button>
         </div>
       </section>
 
-      <!-- ==================== หน้า 3: พิมพ์ใบรายชื่อ & แบบฟอร์ม A4 (PDF / Word) ==================== -->
-      <section id="tab-print" class="hidden space-y-4">
-        <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- ==================== 3. พิมพ์ใบรายชื่อ & แบบฟอร์ม A4 (PDF / Word) ==================== -->
+      <section id="tab-print" class="space-y-4 hidden">
+        <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="font-heading font-bold text-teal-800">🖨️ พิมพ์ใบรายชื่อ & แบบฟอร์มคัดกรอง A4 (PDF / Word)</h2>
-              <p class="text-xs text-slate-500">ติ๊กเลือกรายชื่อที่ต้องการพิมพ์ด้านล่าง แล้วสลับดูตัวอย่างใบ X-ray ปอด, ใบไวรัสตับ B/C หรือใบรายชื่อแจก อสม.</p>
+              <h2 class="font-heading font-bold text-slate-800 text-base">🖨️ ศูนย์พิมพ์แบบฟอร์มส่งตรวจรายบุคคล & ใบรายชื่อแจก อสม.</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ติ๊กเลือกรายชื่อที่ต้องการพิมพ์ด้านล่าง แล้วสลับดูตัวอย่างใบ X-ray ปอด, ใบไวรัสตับ B/C หรือใบรายชื่อแจก อสม.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span id="selectedCountPill" class="text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-xl">เลือกแล้ว 0 คน</span>
-              <button onclick="downloadCurrentAsWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📘 โหลด Word (.doc)</button>
-              <button onclick="window.print()" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🖨️ พิมพ์ / PDF</button>
-              <button onclick="exportPrintCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📊 ส่งออก CSV</button>
+              <span id="selectedCountPill" class="bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-xl text-xs font-bold">เลือกแล้ว 2 คน</span>
+              <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">🖨️ พิมพ์ A4 / บันทึก PDF</button>
+              <button onclick="downloadCurrentAsWord()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">📘 ดาวน์โหลด Word (.doc)</button>
+              <button onclick="exportPrintCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">📊 Excel (CSV)</button>
             </div>
           </div>
 
@@ -499,186 +485,207 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">กรองตามชุมชน</label>
-              <select id="printCommunity" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">กรองตามชุมชน</label>
+              <select id="printCommunity" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">กรองกลุ่มสิทธิ</label>
-              <select id="printType" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">กรองกลุ่มสิทธิ</label>
+              <select id="printType" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
                 <option value="ALL">ทั้งหมดในชุมชน (TB + ตับ B-C)</option>
-                <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray ปอด + ตับ B-C</option>
-                <option value="HAS_TB">มีสิทธิ X-ray ปอด (TB)</option>
-                <option value="HAS_HEP">มีสิทธิตรวจตับ B-C</option>
-                <option value="HEPB_SUCCESS">เฉพาะ ตับ B (Success)</option>
+                <option value="HAS_TB">ผู้มีสิทธิ X-ray ปอด (TB) ทั้งหมด</option>
+                <option value="HAS_HEP">ผู้มีสิทธิ ไวรัสตับ B-C ทั้งหมด</option>
+                <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ผู้ได้ทั้ง 2 สิทธิ (TB + ตับ B-C)</option>
+                <option value="HEPB_SUCCESS">เฉพาะกลุ่มตับ B (Success)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ค้นหาชื่อ / CID / อสม.</label>
-              <input id="printQuickSearch" type="text" oninput="renderPrintSelectorTable(true)" placeholder="พิมพ์ชื่อ หรือ CID เพื่อติ๊กเลือก..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">ค้นหาชื่อ / CID / อสม.</label>
+              <input id="printQuickSearch" oninput="renderPrintSelectorTable(true)" type="text" placeholder="พิมพ์ชื่อ หรือ CID เพื่อติ๊กเลือก..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อหน่วยงานบนหัวแบบฟอร์ม</label>
-              <input id="printUnitName" type="text" value="ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4" oninput="refreshActivePreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">ชื่อหน่วยงานบนหัวแบบฟอร์ม</label>
+              <input id="printUnitName" oninput="refreshActivePreview()" type="text" value="ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรองบนแบบฟอร์ม (วัน/เดือน/ปี พ.ศ.)</label>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">วันที่นัดคัดกรองบนแบบฟอร์ม (วว/ดด/ปปปป)</label>
               <div class="relative flex items-center">
-                <input id="printApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป (เช่น 20/12/2569)" oninput="syncThaiDateTextToIso('printApptDateDisplay','printApptDateInput',true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 text-sm bg-white font-semibold text-teal-900">
-                <button type="button" onclick="openNativeDatePicker('printApptDateInput')" class="absolute right-2.5 text-lg leading-none cursor-pointer" title="เลือกจากปฏิทิน">📅</button>
-                <input id="printApptDateInput" type="date" onchange="syncIsoDateToThaiDisplay('printApptDateInput','printApptDateDisplay',true)" class="sr-only" tabindex="-1">
+                <input id="printApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป (พ.ศ.)" oninput="syncThaiDateTextToIso('printApptDateDisplay', 'printApptDateInput', true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 text-sm font-medium bg-white">
+                <input id="printApptDateInput" type="date" onchange="syncIsoDateToThaiDisplay('printApptDateInput', 'printApptDateDisplay', true)" class="sr-only" tabindex="-1">
+                <button type="button" onclick="openNativeDatePicker('printApptDateInput')" title="เลือกวันที่จากปฏิทิน" class="absolute right-2.5 text-slate-600 hover:text-teal-700 text-base cursor-pointer">📅</button>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">เจ้าหน้าที่ผู้สัมภาษณ์/รายงานผล (ใบไวรัสตับ)</label>
-              <select id="printStaffSelect" onchange="refreshActivePreview()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">เจ้าหน้าที่ผู้สัมภาษณ์/รายงานผล (ใบไวรัสตับ)</label>
+              <select id="printStaffSelect" onchange="refreshActivePreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
             </div>
           </div>
 
-          <!-- ตารางติ๊กเลือกรายชื่อรายคน -->
           <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="bg-slate-50 px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
-              <span id="printFilterSummary" class="text-xs font-semibold text-slate-600"></span>
+            <div class="bg-slate-50 px-3 py-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span id="printFilterSummary" class="font-semibold text-slate-700">พบ 0 รายการ</span>
               <div class="flex gap-2">
-                <button onclick="selectAllFilteredPrint()" class="text-xs bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">✔ เลือกที่กรองทั้งหมด</button>
-                <button onclick="clearAllSelectedPrint()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">✕ ล้างที่เลือก</button>
+                <button onclick="selectAllFilteredPrint()" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">✔ เลือกที่กรองทั้งหมด</button>
+                <button onclick="clearAllSelectedPrint()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">✕ ล้างที่เลือก</button>
               </div>
             </div>
-            <div class="max-h-60 overflow-y-auto">
-              <table class="w-full text-xs sm:text-sm border-collapse">
-                <thead class="bg-slate-100 sticky top-0 text-slate-700">
+            <div class="max-h-56 overflow-y-auto">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
                   <tr>
-                    <th class="px-3 py-2 text-center w-14">เลือก</th>
-                    <th class="px-2 py-2 text-center">ชื่อ - นามสกุล</th>
-                    <th class="px-2 py-2 text-center">ชุมชน / อสม.</th>
-                    <th class="px-2 py-2 text-center">สิทธิคัดกรอง</th>
-                    <th class="px-2 py-2 text-center">สถานะพื้นที่</th>
+                    <th class="px-3 py-2 w-12 text-center">เลือก</th>
+                    <th class="px-2 py-2">ชื่อ - นามสกุล</th>
+                    <th class="px-2 py-2">ชุมชน / อสม.</th>
+                    <th class="px-2 py-2">สิทธิคัดกรอง</th>
+                    <th class="px-2 py-2">สถานะพื้นที่</th>
                   </tr>
                 </thead>
-                <tbody id="printSelectorBody" class="divide-y divide-slate-200"></tbody>
+                <tbody id="printSelectorBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
-            <div id="printSelLoadMoreWrap" class="hidden p-2 text-center bg-slate-50 border-t border-slate-200">
-              <button onclick="loadMorePrintSel()" class="text-xs text-teal-700 font-semibold hover:underline cursor-pointer">แสดงรายชื่อเพิ่มเติมในตารางเลือก</button>
+            <div id="printSelLoadMoreWrap" class="hidden bg-slate-50 border-t border-slate-200 p-2 text-center">
+              <button onclick="loadMorePrintSel()" class="text-xs font-semibold text-teal-700 hover:underline cursor-pointer">แสดงรายชื่อในตารางเพิ่มเติม (+80 รายการ)</button>
             </div>
           </div>
         </div>
 
-        <!-- พื้นที่แสดงตัวอย่าง A4 และพิมพ์จริง -->
-        <div id="printPreviewArea" class="print-wrapper overflow-x-auto"></div>
+        <div id="printPreviewArea" class="print-wrapper overflow-x-auto pb-6"></div>
       </section>
 
-      <!-- ==================== หน้า 4: รายงาน 5 แบบ (พิมพ์/ส่งออก) ==================== -->
+      <!-- ==================== 3.5 ศูนย์พิมพ์รายงาน 6 แบบ (พิมพ์ / Word / CSV) ==================== -->
       <section id="tab-reports" class="hidden space-y-4">
-        <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="font-heading font-bold text-teal-800">📑 ศูนย์พิมพ์รายงาน 5 แบบ (เสนอผู้บริหาร & ติดตามงาน PCC 2 ทีม 4)</h2>
-              <p class="text-xs text-slate-500">เลือกประเภทรายงาน กรองตามชุมชน แล้วสั่งพิมพ์ PDF, โหลด Word (.doc) หรือส่งออก Excel (CSV) ได้ทันที</p>
+              <h2 class="font-heading font-bold text-slate-800 text-base">📑 ศูนย์พิมพ์รายงานการดำเนินงานคัดกรอง (6 รูปแบบมาตรฐาน)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">เลือกประเภทรายงานที่ต้องการด้านล่าง ตรวจสอบตัวอย่างตาราง และกดสั่งพิมพ์ A4 / โหลด Word / ส่งออก CSV ได้ทันที</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="downloadCurrentReportAsWord()" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📘 โหลด Word (.doc)</button>
-              <button onclick="window.print()" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🖨️ พิมพ์ / PDF</button>
-              <button onclick="exportCurrentReportCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">📊 ส่งออก CSV</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">🖨️ พิมพ์รายงาน (PDF)</button>
+              <button onclick="downloadCurrentReportAsWord()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">📘 ดาวน์โหลด Word (.doc)</button>
+              <button onclick="exportCurrentReportCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">📊 ส่งออก CSV</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-            <button id="rep-btn-appt_list" onclick="setReportMode('appt_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-teal-700 text-white border-teal-700 shadow-sm">1. รายชื่อผู้มาตามนัด</button>
-            <button id="rep-btn-appt_summary" onclick="setReportMode('appt_summary')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">2. สรุปยอดมาตามนัด (รายชุมชน)</button>
-            <button id="rep-btn-results_list" onclick="setReportMode('results_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">3. รายงานผลการตรวจ</button>
-            <button id="rep-btn-abnormal_list" onclick="setReportMode('abnormal_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">4. กลุ่มผลผิดปกติ / ผลบวก</button>
-            <button id="rep-btn-pending_list" onclick="setReportMode('pending_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">5. ค้างตรวจ & ค้างคีย์ KTB</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+            <button id="rep-btn-appt_list" onclick="setReportMode('appt_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-teal-700 text-white border-teal-700 shadow-sm">
+              1. รายชื่อผู้ป่วยที่มาตามนัด
+            </button>
+            <button id="rep-btn-appt_summary" onclick="setReportMode('appt_summary')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+              2. สรุปยอดมาตามนัดรายชุมชน
+            </button>
+            <button id="rep-btn-results_list" onclick="setReportMode('results_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+              3. รายงานผลการตรวจทั้งหมด
+            </button>
+            <button id="rep-btn-abnormal_list" onclick="setReportMode('abnormal_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+              4. รายงานผลผิดปกติ/ส่งต่อแพทย์
+            </button>
+            <button id="rep-btn-pending_list" onclick="setReportMode('pending_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+              5. ผู้ค้างตรวจ & ค้างคีย์ KTB
+            </button>
+            <button id="rep-btn-tb_risk_5" onclick="setReportMode('tb_risk_5')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100">
+              6. สรุปกลุ่มเสี่ยง X-ray 10 กลุ่ม (แบบอำเภอ)
+            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">กรองตามชุมชน</label>
-              <select id="reportCommunity" onchange="renderReportPreview()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">กรองพื้นที่ / ชุมชน</label>
+              <select id="reportCommunity" onchange="renderReportPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ค้นหาในรายงาน</label>
-              <input id="reportSearch" type="text" oninput="renderReportPreview()" placeholder="ค้นหา ชื่อ, CID, ผลตรวจ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+              <label class="block text-xs font-semibold text-slate-500 mb-1">ผู้จัดทำรายงาน (ลงท้ายกระดาษ)</label>
+              <select id="reportStaffSelect" onchange="renderReportPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้จัดทำรายงาน (ลงท้ายเอกสาร)</label>
-              <select id="reportStaffSelect" onchange="renderReportPreview()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">ค้นหาเพิ่มเติมในรายงาน</label>
+              <input id="reportSearch" oninput="renderReportPreview()" type="text" placeholder="พิมพ์ชื่อ, CID, ผลตรวจ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
           </div>
         </div>
 
-        <div id="reportPreviewArea" class="print-wrapper overflow-x-auto"></div>
+        <div id="reportPreviewArea" class="print-wrapper overflow-x-auto pb-6"></div>
       </section>
 
-      <!-- ==================== หน้า 5: เจ้าหน้าที่บันทึกผลตรวจ ==================== -->
-      <section id="tab-staff" class="no-print hidden space-y-3">
-        <div id="staffAccessDenied" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center space-y-2 my-8 hidden">
-          <div class="text-3xl">🔒</div>
-          <h2 class="font-heading font-bold text-slate-800">สงวนสิทธิ์เฉพาะเจ้าหน้าที่ทีม 4 หรือแอดมิน</h2>
-          <p class="text-xs text-slate-500">กรุณาออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่เพื่อบันทึกผลตรวจ</p>
+      <!-- ==================== 4. เจ้าหน้าที่บันทึกผลตรวจ (เข้าถึงตามสิทธิ์ Login) ==================== -->
+      <section id="tab-staff" class="hidden space-y-4">
+        <div id="staffAccessDenied" class="hidden max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-rose-200 text-center space-y-3 mt-6">
+          <div class="text-4xl">🚫</div>
+          <h3 class="font-heading font-bold text-slate-800 text-lg">สงวนสิทธิ์เฉพาะเจ้าหน้าที่ทีม 4</h3>
+          <p class="text-xs text-slate-500">บัญชีที่คุณเข้าสู่ระบบเป็นสิทธิ์ "โหมดผู้ใช้งาน" กรุณาออกจากระบบและเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่หรือแอดมิน</p>
         </div>
 
-        <div id="staffWorkspace" class="space-y-3">
+        <div id="staffWorkspace" class="hidden space-y-4">
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-heading font-bold text-teal-800">🩺 บันทึกผลตรวจ X-ray ปอด / ไวรัสตับ B-C & เบิกจ่าย KTB</div>
-              <div class="flex items-center gap-2 text-xs">
-                <span class="text-slate-500 font-semibold">เจ้าหน้าที่ผู้บันทึก:</span>
-                <select id="savedStaffSelect" onchange="saveStaffNameLocal()" class="border border-teal-300 rounded-xl px-2.5 py-1.5 text-sm bg-teal-50/40"></select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">เจ้าหน้าที่ผู้บันทึกผล</label>
+                <select id="savedStaffSelect" onchange="saveStaffNameLocal()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-teal-50/60 font-semibold text-teal-900"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">ชุมชน</label>
+                <select id="staffCommunity" onchange="renderStaffList()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">ตัวกรองงานเร่งด่วน</label>
+                <select id="staffQuickFilter" onchange="renderStaffList()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-medium">
+                  <option value="ALL">ทั้งหมด</option>
+                  <option value="NOTIFIED_NO_XRAY">แจ้งนัดแล้ว แต่ยังไม่มา X-ray</option>
+                  <option value="NOTIFIED_NO_HEP">แจ้งนัดแล้ว แต่ยังไม่ตรวจตับ B-C</option>
+                  <option value="HEP_NO_KTB">ตรวจตับแล้ว แต่ยังไม่คีย์เบิก KTB</option>
+                  <option value="ABNORMAL">พบผลผิดปกติ / ผลบวก (ต้องส่งต่อ)</option>
+                  <option value="OUT_AREA">คัดออก (นอกเขต/ย้าย/เสียชีวิต)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">ประเภทสิทธิ</label>
+                <select id="staffType" onchange="renderStaffList()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
+                  <option value="ALL">ทุกประเภท</option>
+                  <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray + ตับ B-C</option>
+                  <option value="เฉพาะ X-ray ปอด (TB)">เฉพาะ X-ray ปอด</option>
+                  <option value="เฉพาะ ตับ B-C">เฉพาะ ไวรัสตับ B-C</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">ค้นหาชื่อ / CID / HN</label>
+                <input id="staffSearch" oninput="renderStaffList()" type="text" placeholder="พิมพ์ชื่อ หรือ CID..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-              <select id="staffCommunity" onchange="renderStaffList(true)" class="border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50"></select>
-              <select id="staffQuickFilter" onchange="renderStaffList(true)" class="border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
-                <option value="ALL">แสดงทั้งหมด</option>
-                <option value="NOTIFIED_NO_XRAY">แจ้งนัดแล้ว แต่ยังไม่มา X-ray</option>
-                <option value="NOTIFIED_NO_HEP">แจ้งนัดแล้ว แต่ยังไม่ตรวจตับ B-C</option>
-                <option value="HEP_NO_KTB">ตรวจตับแล้ว แต่ยังไม่คีย์เบิก KTB</option>
-                <option value="ABNORMAL">พบผลผิดปกติ / ผลบวก (HBsAg+/HCV+/TB)</option>
-                <option value="OUT_AREA">รายการคัดออก (นอกเขต/ย้าย/เสียชีวิต)</option>
-              </select>
-              <select id="staffType" onchange="renderStaffList(true)" class="border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-slate-50">
-                <option value="ALL">ทุกประเภทสิทธิ</option>
-                <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray + ตับ B-C</option>
-                <option value="เฉพาะ X-ray ปอด (TB)">เฉพาะ X-ray ปอด (TB)</option>
-                <option value="เฉพาะ ตับ B-C">เฉพาะ ตับ B-C</option>
-              </select>
-              <input id="staffSearch" type="text" oninput="renderStaffList(true)" placeholder="ค้นหา ชื่อ, CID, HN, บ้านเลขที่..." class="sm:col-span-2 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <div class="text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+              <span id="staffResultCount">กำลังโหลด...</span>
+              <span>คลิก <b>"🩺 ลงผลตรวจ"</b> เพื่อบันทึกผล X-ray ปอด, ผลตรวจตับ B-C และสถานะเบิกจ่าย KTB</span>
             </div>
-            <div id="staffResultCount" class="text-xs text-slate-600 font-semibold"></div>
           </div>
 
           <div id="staffCards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           <div id="staffLoadMoreWrap" class="text-center hidden pt-2">
-            <button onclick="loadMoreStaff()" class="bg-white border border-teal-600 text-teal-700 hover:bg-teal-50 px-5 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">แสดงรายชื่อเพิ่มเติม</button>
+            <button onclick="loadMoreStaff()" class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-semibold px-6 py-2.5 rounded-xl shadow-sm text-sm cursor-pointer">แสดงรายชื่อเพิ่มเติม (+40 รายการ)</button>
           </div>
         </div>
       </section>
 
-      <!-- ==================== หน้า 6: แอดมินหลังบ้าน ==================== -->
-      <section id="tab-admin" class="no-print hidden space-y-4">
-        <div id="adminAccessDenied" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center space-y-2 my-8 hidden">
-          <div class="text-3xl">🔒</div>
-          <h2 class="font-heading font-bold text-slate-800">สงวนสิทธิ์เฉพาะแอดมินระบบ</h2>
-          <p class="text-xs text-slate-500">กรุณาออกจากระบบแล้วเข้าสู่ระบบด้วยบัญชีแอดมิน</p>
+      <!-- ==================== 5. แอดมินหลังบ้าน (เข้าถึงเฉพาะสิทธิ์ Admin) ==================== -->
+      <section id="tab-admin" class="hidden space-y-4">
+        <div id="adminAccessDenied" class="hidden max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-rose-200 text-center space-y-3 mt-6">
+          <div class="text-4xl">🚫</div>
+          <h3 class="font-heading font-bold text-slate-800 text-lg">สงวนสิทธิ์เฉพาะแอดมิน (Admin)</h3>
+          <p class="text-xs text-slate-500">บัญชีของคุณไม่มีสิทธิ์เข้าถึงส่วนจัดการฐานข้อมูลหลังบ้าน</p>
         </div>
 
-        <div id="adminWorkspace" class="space-y-4">
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="font-heading font-bold text-indigo-800">⚙️ ศูนย์จัดการแอดมินหลังบ้าน (PCC 2 ทีม 4)</h2>
-                <p id="loggedAdminDisplay" class="text-xs text-slate-500"></p>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button id="adm-sub-patients" onclick="switchAdminSubTab('patients')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm cursor-pointer">👥 5.1 รายชื่อผู้ป่วย</button>
-                <button id="adm-sub-communities" onclick="switchAdminSubTab('communities')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🏘️ 5.2 ชุมชน</button>
-                <button id="adm-sub-osm" onclick="switchAdminSubTab('osm')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🤝 5.3 อสม.</button>
-                <button id="adm-sub-accounts" onclick="switchAdminSubTab('accounts')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🔐 5.4 บัญชีผู้ใช้ & แอดมิน</button>
-                <button id="adm-sub-fiscal" onclick="switchAdminSubTab('fiscal')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📅 5.5 ปีงบฯ & นำเข้า/ส่งออก</button>
-              </div>
+        <div id="adminWorkspace" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-heading font-bold text-slate-800 text-base">⚙️ ระบบจัดการฐานข้อมูลหลังบ้าน (Admin Control Panel)</h2>
+              <p class="text-xs text-slate-500">ผู้ใช้งานปัจจุบัน: <strong id="loggedAdminDisplay" class="text-indigo-700">-</strong></p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchAdminSubTab('patients')" id="adm-sub-patients" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm cursor-pointer">👥 5.1 จัดการผู้ป่วย</button>
+              <button onclick="switchAdminSubTab('communities')" id="adm-sub-communities" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🏘️ 5.2 จัดการชุมชน</button>
+              <button onclick="switchAdminSubTab('osm')" id="adm-sub-osm" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🤝 5.3 จัดการ อสม.</button>
+              <button onclick="switchAdminSubTab('accounts')" id="adm-sub-accounts" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🔐 5.4 จัดการบัญชีผู้ใช้</button>
+              <button onclick="switchAdminSubTab('fiscal')" id="adm-sub-fiscal" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📅 5.5 ปีงบฯ & นำเข้า/ส่งออก</button>
             </div>
           </div>
 
@@ -686,166 +693,174 @@
           <div id="admin-panel-patients" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
             <div id="unassignedTbBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="text-amber-900">
-                ⚠️ พบรายชื่อผู้ป่วย X-ray ที่ <b>ยังไม่ระบุชุมชน</b> จำนวน <strong id="unassignedTbCount" class="text-amber-800 text-sm">0</strong> ราย — แอดมินสามารถกดเลือกชุมชนให้แต่ละรายในตารางด้านล่างได้ทันที
+                ⚠️ พบรายชื่อ <b>"ยังไม่ระบุชุมชน (TB)"</b> จำนวน <strong id="unassignedTbCount">0</strong> ราย สามารถเลือกชุมชนจากช่องในตารางเพื่อย้ายเข้าชุมชนได้ทันที
               </div>
-              <button onclick="filterUnassignedTb()" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">🔍 กรองเฉพาะผู้ยังไม่ระบุชุมชน</button>
+              <button onclick="filterUnassignedTb()" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg font-bold cursor-pointer">กรองเฉพาะยังไม่ระบุชุมชน</button>
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-2 flex-1">
-                <select id="adminPatientCommFilter" onchange="renderAdminPatients(true)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-                <input id="adminPatientSearch" type="text" oninput="renderAdminPatients(true)" placeholder="ค้นหา ชื่อ, CID, HN, ชุมชน..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm flex-1 min-w-[200px]">
+              <div class="flex flex-wrap items-center gap-2 flex-1">
+                <input id="adminPatientSearch" oninput="renderAdminPatients()" type="text" placeholder="ค้นหาชื่อ, CID, HN, ชุมชน..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm w-full sm:w-64">
+                <select id="adminPatientCommFilter" onchange="renderAdminPatients()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
               </div>
-              <button onclick="openAdminPatientModal(null)" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">➕ เพิ่มรายชื่อผู้ป่วย</button>
+              <button onclick="openAdminPatientModal(null)" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">➕ เพิ่มรายชื่อผู้ป่วยใหม่</button>
             </div>
-
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-sm border-collapse">
-                <thead class="bg-slate-100 text-slate-700 text-xs">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 text-slate-700">
                   <tr>
-                    <th class="px-3 py-2.5 text-center">ชื่อ - นามสกุล / CID / HN</th>
-                    <th class="px-2 py-2.5 text-center">ชุมชน (เปลี่ยนได้ 1 คลิก) / ถนน</th>
+                    <th class="px-3 py-2.5">ชื่อ - นามสกุล / CID</th>
+                    <th class="px-2 py-2.5">ชุมชน / ถนน (เปลี่ยนชุมชนด่วนได้)</th>
                     <th class="px-2 py-2.5 text-center">สิทธิคัดกรอง</th>
                     <th class="px-2 py-2.5 text-center">เบอร์โทร</th>
                     <th class="px-3 py-2.5 text-center">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="adminPatientsBody" class="divide-y divide-slate-200"></tbody>
+                <tbody id="adminPatientsBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
             <div id="adminPatLoadMoreWrap" class="hidden text-center pt-1">
-              <button onclick="loadMoreAdminPat()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-semibold cursor-pointer">แสดงรายชื่อเพิ่มเติม</button>
+              <button onclick="loadMoreAdminPat()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">แสดงเพิ่มเติม (+50 รายการ)</button>
             </div>
           </div>
 
           <!-- 5.2 จัดการชุมชน -->
           <div id="admin-panel-communities" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-heading font-bold text-slate-800">🏘️ รายชื่อชุมชนในความรับผิดชอบ</h3>
+              <div>
+                <h3 class="font-heading font-bold text-slate-800 text-sm">รายชื่อชุมชนในเขตรับผิดชอบ PCC 2 ทีม 4</h3>
+                <p class="text-xs text-slate-500">การแก้ไขชื่อชุมชนจะอัปเดตไปยังรายชื่อผู้ป่วยและ อสม. ในชุมชนนั้นโดยอัตโนมัติ</p>
+              </div>
               <button onclick="openAdminCommModal('')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">➕ เพิ่มชุมชนใหม่</button>
             </div>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-sm border-collapse">
-                <thead class="bg-slate-100 text-slate-700 text-xs">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 text-slate-700">
                   <tr>
-                    <th class="px-3 py-2.5 text-center w-14">ลำดับ</th>
-                    <th class="px-3 py-2.5 text-center">ชื่อชุมชน</th>
-                    <th class="px-3 py-2.5 text-center">จำนวนผู้ป่วยในฐาน</th>
+                    <th class="px-3 py-2.5 w-14 text-center">ที่</th>
+                    <th class="px-3 py-2.5">ชื่อชุมชน</th>
+                    <th class="px-3 py-2.5 text-center">จำนวนกลุ่มเป้าหมาย</th>
                     <th class="px-3 py-2.5 text-center">จำนวน อสม.</th>
                     <th class="px-3 py-2.5 text-center">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="adminCommunitiesBody" class="divide-y divide-slate-200"></tbody>
+                <tbody id="adminCommunitiesBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- 5.3 จัดการรายชื่อ อสม. -->
+          <!-- 5.3 จัดการ อสม. -->
           <div id="admin-panel-osm" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-2 flex-1">
-                <select id="adminOsmCommFilter" onchange="renderAdminOsm()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50"></select>
-                <input id="adminOsmSearch" type="text" oninput="renderAdminOsm()" placeholder="ค้นหาชื่อ อสม. หรือเบอร์โทร..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm flex-1 min-w-[180px]">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adminOsmCommFilter" onchange="renderAdminOsm()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold"></select>
+                <input id="adminOsmSearch" oninput="renderAdminOsm()" type="text" placeholder="ค้นหาชื่อ อสม. หรือเบอร์โทร..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm w-full sm:w-60">
               </div>
-              <button onclick="openAdminOsmModal('', -1)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">➕ เพิ่มรายชื่อ อสม.</button>
+              <button onclick="openAdminOsmModal('', -1)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">➕ เพิ่มรายชื่อ อสม. ใหม่</button>
             </div>
-            <div id="adminOsmCount" class="text-xs font-semibold text-teal-700"></div>
+            <div class="text-xs text-slate-500" id="adminOsmCount"></div>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-sm border-collapse">
-                <thead class="bg-slate-100 text-slate-700 text-xs">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 text-slate-700">
                   <tr>
-                    <th class="px-3 py-2.5 text-center w-14">ที่</th>
-                    <th class="px-3 py-2.5 text-center">ชุมชน</th>
-                    <th class="px-3 py-2.5 text-center">ชื่อ - นามสกุล อสม.</th>
+                    <th class="px-3 py-2.5 w-14 text-center">ที่</th>
+                    <th class="px-3 py-2.5">ชุมชน</th>
+                    <th class="px-3 py-2.5">ชื่อ - นามสกุล อสม.</th>
                     <th class="px-3 py-2.5 text-center">เบอร์โทรศัพท์</th>
                     <th class="px-3 py-2.5 text-center">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="adminOsmBody" class="divide-y divide-slate-200"></tbody>
+                <tbody id="adminOsmBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- 5.4 จัดการบัญชีผู้ใช้ & แอดมิน -->
+          <!-- 5.4 จัดการบัญชีผู้ใช้ (Username / Password แยกโหมดผู้ใช้งาน / เจ้าหน้าที่ / แอดมิน) -->
           <div id="admin-panel-accounts" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-heading font-bold text-slate-800">🔐 จัดการบัญชีผู้ใช้, เจ้าหน้าที่ และแอดมิน</h3>
-                <p class="text-xs text-slate-500">เพิ่มบัญชี เปลี่ยนรหัสผ่าน หรือปรับระดับสิทธิ์การใช้งาน (บันทึกถาวรในแท็บ "บัญชีผู้ใช้ระบบ")</p>
+                <h3 class="font-heading font-bold text-slate-800 text-sm">🔐 จัดการบัญชีผู้ใช้ (แยกสิทธิ์ โหมดผู้ใช้งาน / โหมดเจ้าหน้าที่ / โหมดแอดมิน)</h3>
+                <p class="text-xs text-slate-500">เพิ่ม/แก้ไข Username, Password และกำหนดระดับสิทธิ์ (user = ผู้ใช้งาน/อสม., staff = เจ้าหน้าที่, admin = แอดมิน)</p>
               </div>
               <button onclick="openAdminAccountModal(-1)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm cursor-pointer">➕ เพิ่มบัญชีผู้ใช้ใหม่</button>
             </div>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-sm border-collapse">
-                <thead class="bg-slate-100 text-slate-700 text-xs">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-slate-100 text-slate-700">
                   <tr>
-                    <th class="px-3 py-2.5 text-center w-12">ที่</th>
+                    <th class="px-3 py-2.5 w-12 text-center">ที่</th>
                     <th class="px-3 py-2.5 text-center">Username</th>
-                    <th class="px-3 py-2.5 text-center">ชื่อ - นามสกุล</th>
-                    <th class="px-3 py-2.5 text-center">ระดับสิทธิ์</th>
-                    <th class="px-3 py-2.5 text-center">ตำแหน่ง / ชุมชน</th>
-                    <th class="px-3 py-2.5 text-center">Password</th>
+                    <th class="px-3 py-2.5">ชื่อ - นามสกุล</th>
+                    <th class="px-3 py-2.5 text-center">ระดับสิทธิ์ (โหมด)</th>
+                    <th class="px-3 py-2.5">ตำแหน่ง / ชุมชน</th>
+                    <th class="px-3 py-2.5 text-center">รหัสผ่าน</th>
                     <th class="px-3 py-2.5 text-center">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody id="adminAccountsBody" class="divide-y divide-slate-200"></tbody>
+                <tbody id="adminAccountsBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- 5.5 ปีงบประมาณ & นำเข้า/ส่งออกข้อมูล -->
+          <!-- 5.5 ปีงบประมาณ, นำเข้า/ส่งออกข้อมูล & ขึ้นรอบปีใหม่ (ตัดสิทธิ ตับ B/C 1 ครั้งตลอดชีวิต) -->
           <div id="admin-panel-fiscal" class="hidden space-y-4">
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-              <h3 class="font-heading font-bold text-slate-800">📅 ตั้งค่าปีงบประมาณ & ขึ้นรอบปีงบประมาณใหม่</h3>
-              <div class="flex flex-wrap items-center gap-3">
-                <label class="text-sm font-semibold text-slate-700">ปีงบประมาณปัจจุบัน (พ.ศ.):</label>
-                <input id="fiscalYearInput" type="number" value="2570" class="border border-slate-300 rounded-xl px-3 py-2 text-sm w-28 text-center font-bold">
-                <button onclick="saveFiscalYear()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">💾 บันทึกปี พ.ศ.</button>
-              </div>
-              <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2 text-xs sm:text-sm text-indigo-950">
-                <div class="font-bold">🚀 ขึ้นรอบปีงบประมาณใหม่ (+1 ปี) พร้อมรองรับเกณฑ์ สปสช. ไวรัสตับ B/C 1 ครั้งตลอดชีวิต</div>
-                <p class="text-xs text-indigo-800">
-                  เมื่อกดเริ่มปีงบประมาณใหม่ ระบบจะ: (1) รีเซ็ตสถานะแจ้งนัดและ X-ray ปอดสำหรับกลุ่มเสี่ยง TB เป็นรอบปีใหม่ และ
-                  (2) <b>ตัดสิทธิคัดกรองไวรัสตับ B/C ของผู้ที่ตรวจครบแล้วในปีนี้เป็น "ใช้สิทธิแล้ว (ครบ 1 ครั้งตลอดชีวิต)" อัตโนมัติ</b> เพื่อไม่ให้ อสม. ตามตรวจซ้ำในปีหน้า
-                </p>
-                <button onclick="confirmNextYearRollover()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🚀 เริ่มรอบปีงบประมาณใหม่ (+1 ปี)</button>
-              </div>
-
-              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2 text-xs sm:text-sm text-teal-950">
-                <div class="font-bold">🔄 ซิงค์ฐานข้อมูลอัตโนมัติ (กรองเฉพาะ 10 ชุมชนทีม 4 + ดึง X-ray ปี 69 + ตัดสิทธิ์ตรวจตับปี 69)</div>
-                <p class="text-xs text-teal-800 leading-relaxed">
-                  ระบบจะดำเนินการ 4 ขั้นตอนอัตโนมัติ: (1) อ่านรายชื่อ 10 ชุมชนจากแท็บ <b>"รายชื่อชุมชนทีม 4"</b> และเติมชุมชนจาก <b>"ติดตามผล X-ray ปี 70"</b>,
-                  (2) <b>คัดรายชื่อที่ชุมชนว่างหรือไม่ตรง 10 ชุมชนออก</b> (ย้ายไปแท็บสำรองนอกเขต เพื่อให้ไฟล์เล็กลงและโหลดไว),
-                  (3) จับคู่และดึงรายชื่อจาก <b>"รายชื่อ x-ray เก่า ปี 69"</b> มาติดตามซ้ำ และ
-                  (4) บันทึกรายชื่อ <b>"รายชื่อไวรัสตับเก่า ปี 69"</b> ลงทะเบียน <b>"ทะเบียน_ตรวจตับแล้ว"</b> พร้อมตัดสิทธิ์คัดกรองตับเพื่อไม่ให้ อสม. ตามซ้ำ
-                </p>
-                <button onclick="confirmSyncMasterDatabase()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🔄 ซิงค์และคัดกรองฐานข้อมูลจากชีตทันที</button>
+            <!-- กล่องซิงค์ฐานข้อมูลอัตโนมัติ 10 ชุมชน + ปี 69 -->
+            <div class="bg-gradient-to-r from-teal-50 to-emerald-50 p-4 rounded-2xl shadow-sm border border-teal-300 space-y-3">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-heading font-bold text-teal-900 text-sm sm:text-base">🔄 ซิงค์ฐานข้อมูลอัตโนมัติ: คัดเหลือ 10 ชุมชนทีม 4 + ข้อมูล X-ray ปี 69 & ทะเบียนตรวจตับปี 69</h3>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    ระบบจะอ่านรายชื่อ <b>10 ชุมชนทีม 4</b>, เติมชุมชนจากแท็บ <b>ติดตามผล X-ray ปี 70</b>, คัดรายชื่อที่ชุมชนว่างหรือไม่ตรง 10 ชุมชนย้ายไปแท็บสำรอง <b>รายชื่อที่คัดออก_นอกเขต</b>, ดึงกลุ่มเสี่ยงจาก <b>รายชื่อ x-ray เก่า ปี 69</b> มาติดตามซ้ำ และบันทึกรายชื่อจาก <b>รายชื่อไวรัสตับเก่า ปี 69</b> ลงแท็บ <b>ทะเบียน_ตรวจตับแล้ว</b> พร้อมตัดสิทธิ์ไม่ให้ อสม. ตามซ้ำ
+                  </p>
+                </div>
+                <button onclick="confirmSyncMasterDatabase()" class="bg-teal-700 hover:bg-teal-800 text-white px-5 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-md cursor-pointer shrink-0">
+                  🔄 ซิงค์และคัดกรองฐานข้อมูลจากชีตทันที
+                </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-                <h3 class="font-heading font-bold text-slate-800">📤 ส่งออก / สำรองข้อมูลทั้งหมด</h3>
-                <p class="text-xs text-slate-500">แนะนำให้สำรองข้อมูลเก็บไว้ก่อนขึ้นปีงบประมาณใหม่ทุกครั้ง</p>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="exportAllPatientsCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">📊 ส่งออกทั้งหมด (CSV)</button>
-                  <button onclick="exportFullBackupJson()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">💾 สำรองทั้งระบบ (JSON)</button>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <h3 class="font-heading font-bold text-slate-800 text-sm">📅 ตั้งค่าปีงบประมาณ & เริ่มรอบปีงบประมาณใหม่</h3>
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-semibold text-slate-600">ปีงบประมาณปัจจุบัน (พ.ศ.):</label>
+                  <input id="fiscalYearInput" type="number" value="2570" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm w-28 font-bold text-center">
+                  <button onclick="saveFiscalYear()" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer">บันทึกปีงบฯ</button>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-2 leading-relaxed">
+                  <div class="font-bold">⚠️ กติกาเมื่อขึ้นปีงบประมาณใหม่ (ปุ่มด้านล่าง):</div>
+                  <ul class="list-disc pl-4 space-y-1">
+                    <li><b>X-ray ปอด (TB):</b> รีเซ็ตสถานะการแจ้งนัดและผล X-ray กลับเป็น <i>"ยังไม่มา"</i> เพื่อคัดกรองซ้ำประจำปีใหม่</li>
+                    <li><b>ไวรัสตับอักเสบ B / C (สิทธิ 1 ครั้งตลอดชีวิต):</b> ระบบจะตรวจสอบผู้ที่ <b>ตรวจแล้ว</b> ในปีปัจจุบัน และ <b>ตัดสิทธิอัตโนมัติ</b> ไม่ให้ปรากฏเป็นเป้าหมายค้างตรวจซ้ำในปีงบฯ ถัดไป</li>
+                  </ul>
+                  <button onclick="confirmNextYearRollover()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm cursor-pointer">
+                    🚀 ขึ้นรอบปีงบประมาณใหม่ (รีเซ็ต TB + ตัดสิทธิผู้ตรวจตับ B/C ครบแล้ว)
+                  </button>
                 </div>
               </div>
 
-              <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-                <h3 class="font-heading font-bold text-slate-800">📥 นำเข้ารายชื่อปีงบประมาณใหม่ (CSV) / กู้คืน (JSON)</h3>
-                <p class="text-xs text-slate-500">ระบบตรวจสอบ CID ซ้ำให้อัตโนมัติ (หากมีอยู่แล้วจะอัปเดตให้ หากเป็นรายใหม่จะเพิ่มต่อท้าย)</p>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button onclick="downloadCsvTemplate()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">📄 โหลดไฟล์ตัวอย่าง CSV</button>
-                  <label class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-                    📥 นำเข้า CSV
-                    <input type="file" accept=".csv" onchange="handleImportCsv(event)" class="hidden">
-                  </label>
-                  <label class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
-                    ♻️ กู้คืน JSON
-                    <input type="file" accept=".json" onchange="handleImportJson(event)" class="hidden">
-                  </label>
+              <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <h3 class="font-heading font-bold text-slate-800 text-sm">📦 นำเข้าข้อมูลรายชื่อปีใหม่ & ส่งออก/สำรองฐานข้อมูล</h3>
+                <div class="space-y-2 text-xs">
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <div class="font-bold text-slate-700">1. ส่งออก / สำรองฐานข้อมูล (Export & Backup)</div>
+                    <div class="flex flex-wrap gap-2">
+                      <button onclick="exportAllPatientsCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">📊 ส่งออกรายชื่อทั้งหมด (CSV)</button>
+                      <button onclick="exportFullBackupJson()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">💾 สำรองทั้งระบบ (JSON)</button>
+                    </div>
+                  </div>
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <div class="font-bold text-slate-700">2. นำเข้ารายชื่อกลุ่มเป้าหมายเพิ่ม (Import CSV / กู้คืน JSON)</div>
+                    <p class="text-slate-500">รองรับไฟล์ CSV คอลัมน์: <code class="bg-white px-1 rounded">CID, HN, ชื่อ-นามสกุล, อายุ/วันเกิด, ชุมชน, ถนน, เบอร์โทร, ที่อยู่เต็ม, ประเภทสิทธิรวม, กลุ่มโรค TB, HbA1c, สรุปสิทธิ ตับ B-C</code> (ระบบตรวจเช็ก CID ซ้ำให้อัตโนมัติ)</p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <button onclick="downloadCsvTemplate()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">📄 โหลดไฟล์ตัวอย่าง CSV</button>
+                      <label class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+                        📥 นำเข้าไฟล์ CSV <input type="file" accept=".csv" onchange="handleImportCsv(event)" class="hidden">
+                      </label>
+                      <label class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+                        🔄 กู้คืนไฟล์สำรอง JSON <input type="file" accept=".json" onchange="handleImportJson(event)" class="hidden">
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -855,219 +870,212 @@
     </main>
   </div>
 
-  <!-- ==================== Modal อัปเดตสถานะลงพื้นที่ (อสม.) ==================== -->
+  <!-- ==================== Modal อสม. อัปเดต ==================== -->
   <div id="osmModal" class="no-print fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-teal-700 to-cyan-700 text-white rounded-t-2xl flex justify-between items-center">
-        <h3 class="font-heading font-bold">✏️ อัปเดตสถานะลงพื้นที่ (อสม.)</h3>
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-teal-800 text-white flex justify-between items-center">
+        <h3 class="font-heading font-bold">📱 บันทึกการลงพื้นที่ติดตาม (อสม.)</h3>
         <button onclick="closeModal('osmModal')" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-sm">
-        <div id="osmModalPatientInfo" class="bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+      <div class="p-5 overflow-y-auto space-y-3 text-sm">
         <input type="hidden" id="osmEditRow">
+        <div id="osmModalPatientInfo" class="bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ชุมชน</label>
-            <select id="osmEditComm" onchange="syncOsmDropdown('osmEditComm','osmEditOsm','')" class="w-full border border-slate-300 rounded-xl px-2.5 py-2"></select>
+            <select id="osmEditComm" onchange="syncOsmDropdown('osmEditComm', 'osmEditOsm', '')" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">อสม.ผู้รับผิดชอบ</label>
-            <select id="osmEditOsm" class="w-full border border-teal-300 rounded-xl px-2.5 py-2 bg-teal-50/40"></select>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ อสม. ผู้รับผิดชอบ</label>
+            <select id="osmEditOsm" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 font-semibold text-teal-900"></select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะพื้นที่</label>
-          <select id="osmEditArea" onchange="autoAdjustOsmNotify()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2">
-            <option>ในเขตพื้นที่รับผิดชอบ</option>
-            <option>นอกเขตพื้นที่</option>
-            <option>ย้ายที่อยู่</option>
-            <option>เสียชีวิต</option>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะการอยู่ในพื้นที่ (ตรวจสอบคัดกรอง)</label>
+          <select id="osmEditArea" onchange="autoAdjustOsmNotify()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold bg-amber-50/40">
+            <option value="ในเขตพื้นที่รับผิดชอบ">✅ ในเขตพื้นที่รับผิดชอบ (นับเป็นเป้าหมาย)</option>
+            <option value="อยู่นอกเขตพื้นที่">🚫 อยู่นอกเขตพื้นที่ (คัดออกจากเป้าหมาย)</option>
+            <option value="ย้ายที่อยู่/ติดต่อไม่ได้">🚫 ย้ายที่อยู่/ติดต่อไม่ได้ (คัดออกจากเป้าหมาย)</option>
+            <option value="เสียชีวิต">🚫 เสียชีวิต (คัดออกจากเป้าหมาย)</option>
+            <option value="ปฏิเสธการคัดกรอง">🚫 ปฏิเสธการคัดกรอง (คัดออกจากเป้าหมาย)</option>
           </select>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะแจ้งนัด / แจกจดหมาย</label>
-            <select id="osmEditNotify" class="w-full border border-slate-300 rounded-xl px-2.5 py-2">
-              <option>ยังไม่แจ้ง</option>
-              <option>แจก/แจ้งถึงมือแล้ว</option>
-              <option>ฝากญาติ</option>
-              <option>ไม่พบตัว</option>
-              <option>ไม่ได้แจ้ง (นอกเขต/ย้าย/เสียชีวิต)</option>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะการแจ้งนัด / แจกใบคัดกรอง</label>
+            <select id="osmEditNotify" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              <option value="ยังไม่แจ้ง">ยังไม่แจ้ง</option>
+              <option value="แจก/แจ้งถึงมือแล้ว">แจก/แจ้งถึงมือแล้ว</option>
+              <option value="ฝากญาติ">ฝากญาติ</option>
+              <option value="ไม่พบตัว">ไม่พบตัว</option>
+              <option value="ไม่ได้แจ้ง (นอกเขต/ย้าย/เสียชีวิต)">ไม่ได้แจ้ง (นอกเขต/ย้าย/เสียชีวิต)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรอง (วัน/เดือน/ปี พ.ศ.)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดหมาย (วว/ดด/ปปปป)</label>
             <div class="relative flex items-center">
-              <input id="osmEditApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป" oninput="syncThaiDateTextToIso('osmEditApptDateDisplay','osmEditApptDate',false)" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 pr-9 text-sm bg-white">
-              <button type="button" onclick="openNativeDatePicker('osmEditApptDate')" class="absolute right-2.5 text-base leading-none cursor-pointer" title="เลือกจากปฏิทิน">📅</button>
-              <input id="osmEditApptDate" type="date" onchange="syncIsoDateToThaiDisplay('osmEditApptDate','osmEditApptDateDisplay',false)" class="sr-only" tabindex="-1">
+              <input id="osmEditApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป (พ.ศ.)" oninput="syncThaiDateTextToIso('osmEditApptDateDisplay', 'osmEditApptDate', false)" class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 bg-white">
+              <input id="osmEditApptDate" type="date" onchange="syncIsoDateToThaiDisplay('osmEditApptDate', 'osmEditApptDateDisplay', false)" class="sr-only" tabindex="-1">
+              <button type="button" onclick="openNativeDatePicker('osmEditApptDate')" title="เลือกวันที่จากปฏิทิน" class="absolute right-2.5 text-slate-600 hover:text-teal-700 text-base cursor-pointer">📅</button>
             </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุการติดตาม</label>
-          <textarea id="osmEditNote" rows="2" placeholder="เช่น นัดรถรับ-ส่ง, ญาติรับทราบแทน..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุเพิ่มเติมจาก อสม.</label>
+          <textarea id="osmEditNote" rows="2" placeholder="ระบุรายละเอียด เช่น ญาติรับทราบ, สะดวกมาวันศุกร์..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeModal('osmModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 cursor-pointer">ยกเลิก</button>
-          <button onclick="submitOsmUpdate()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold cursor-pointer">บันทึกสถานะ</button>
+          <button onclick="submitOsmUpdate()" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold shadow-sm cursor-pointer">บันทึกข้อมูล</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== Modal เจ้าหน้าที่บันทึกผลตรวจ ==================== -->
+  <!-- ==================== Modal เจ้าหน้าที่ลงผลตรวจ ==================== -->
   <div id="staffModal" class="no-print fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-3">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="px-5 py-3.5 bg-slate-800 text-white rounded-t-2xl flex justify-between items-center">
-        <h3 class="font-heading font-bold">🩺 บันทึกผลตรวจคัดกรอง & การเบิกจ่าย KTB</h3>
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex justify-between items-center">
+        <h3 class="font-heading font-bold">🩺 บันทึกผลการตรวจคัดกรอง (สำหรับเจ้าหน้าที่)</h3>
         <button onclick="closeModal('staffModal')" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-sm">
-        <div id="staffModalPatientInfo" class="bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
         <input type="hidden" id="stEditRow">
+        <div id="staffModalPatientInfo" class="bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ชุมชน</label>
-            <select id="stEditComm" onchange="syncOsmDropdown('stEditComm','stEditOsm','')" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5"></select>
+            <select id="stEditComm" onchange="syncOsmDropdown('stEditComm', 'stEditOsm', '')" class="w-full border border-slate-300 rounded-lg px-2.5 py-2"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">อสม.ผู้ดูแล</label>
+            <select id="stEditOsm" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 font-semibold text-teal-900"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะพื้นที่</label>
-            <select id="stEditArea" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5">
-              <option>ในเขตพื้นที่รับผิดชอบ</option>
-              <option>นอกเขตพื้นที่</option>
-              <option>ย้ายที่อยู่</option>
-              <option>เสียชีวิต</option>
+            <select id="stEditArea" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
+              <option value="ในเขตพื้นที่รับผิดชอบ">ในเขตพื้นที่รับผิดชอบ</option>
+              <option value="อยู่นอกเขตพื้นที่">อยู่นอกเขตพื้นที่</option>
+              <option value="ย้ายที่อยู่/ติดต่อไม่ได้">ย้ายที่อยู่/ติดต่อไม่ได้</option>
+              <option value="เสียชีวิต">เสียชีวิต</option>
+              <option value="ปฏิเสธการคัดกรอง">ปฏิเสธการคัดกรอง</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะแจ้งนัด</label>
-            <select id="stEditNotify" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5">
-              <option>ยังไม่แจ้ง</option>
-              <option>แจก/แจ้งถึงมือแล้ว</option>
-              <option>ฝากญาติ</option>
-              <option>ไม่พบตัว</option>
-              <option>ไม่ได้แจ้ง (นอกเขต/ย้าย/เสียชีวิต)</option>
+            <select id="stEditNotify" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
+              <option value="ยังไม่แจ้ง">ยังไม่แจ้ง</option>
+              <option value="แจก/แจ้งถึงมือแล้ว">แจก/แจ้งถึงมือแล้ว</option>
+              <option value="ฝากญาติ">ฝากญาติ</option>
+              <option value="ไม่พบตัว">ไม่พบตัว</option>
+              <option value="ไม่ได้แจ้ง (นอกเขต/ย้าย/เสียชีวิต)">ไม่ได้แจ้ง (นอกเขต/ย้าย/เสียชีวิต)</option>
             </select>
           </div>
         </div>
 
-        <!-- ส่วน X-ray ปอด -->
-        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-          <div class="font-bold text-amber-900 text-xs">1. ผลการคัดกรองวัณโรคปอด (X-ray TB)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดหมาย (วว/ดด/ปปปป)</label>
+          <div class="relative flex items-center sm:w-56">
+            <input id="stEditApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป (พ.ศ.)" oninput="syncThaiDateTextToIso('stEditApptDateDisplay', 'stEditApptDate', false)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 pr-9 bg-white">
+            <input id="stEditApptDate" type="date" onchange="syncIsoDateToThaiDisplay('stEditApptDate', 'stEditApptDateDisplay', false)" class="sr-only" tabindex="-1">
+            <button type="button" onclick="openNativeDatePicker('stEditApptDate')" title="เลือกวันที่จากปฏิทิน" class="absolute right-2.5 text-slate-600 hover:text-teal-700 text-base cursor-pointer">📅</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+          <div class="font-bold text-amber-900">1. ส่วนการคัดกรอง X-ray ปอด (TB)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">สถานะมา X-ray</label>
-              <select id="stEditXrayStatus" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
-                <option>ยังไม่มา</option>
-                <option>มาตามนัด</option>
-                <option>มาไม่ตรงนัด</option>
-                <option>ตรวจไปแล้วก่อนหน้า</option>
-                <option>ปฏิเสธ</option>
-                <option>ไม่มีสิทธิ/ไม่เกี่ยวข้อง</option>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะการมา X-ray</label>
+              <select id="stEditXrayStatus" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="ยังไม่มา">ยังไม่มา</option>
+                <option value="มาตามนัด">มาตามนัด</option>
+                <option value="มาไม่ตรงนัด">มาไม่ตรงนัด</option>
+                <option value="ตรวจไปแล้วก่อนหน้า">ตรวจไปแล้วก่อนหน้า</option>
+                <option value="ไม่มีสิทธิ/ไม่เกี่ยวข้อง">ไม่มีสิทธิ/ไม่เกี่ยวข้อง</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">วันที่ X-ray</label>
-              <input id="stEditXrayDate" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่เอกซเรย์</label>
+              <input id="stEditXrayDate" type="date" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">ผลอ่าน X-ray</label>
-              <select id="stEditXrayResult" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
-                <option>รอผล/ยังไม่ตรวจ</option>
-                <option>ปกติ</option>
-                <option>ผิดปกติ ต้องพบแพทย์เร่งด่วน</option>
-                <option>ผิดปกติ ต้องพบแพทย์</option>
-                <option>ผิดปกติ ไม่เร่งด่วน</option>
-                <option>Active TB</option>
-                <option>Uncertained activity TB</option>
-                <option>Inactive/Stable/Old TB</option>
-                <option>ไม่เกี่ยวข้อง</option>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ผลการอ่านฟิล์ม X-ray</label>
+              <select id="stEditXrayResult" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="รอผล/ยังไม่ตรวจ">รอผล/ยังไม่ตรวจ</option>
+                <option value="ปกติ">ปกติ</option>
+                <option value="ผิดปกติ ต้องพบแพทย์เร่งด่วน">ผิดปกติ ต้องพบแพทย์เร่งด่วน</option>
+                <option value="ผิดปกติ ต้องพบแพทย์">ผิดปกติ ต้องพบแพทย์</option>
+                <option value="ผิดปกติ ไม่เร่งด่วน">ผิดปกติ ไม่เร่งด่วน</option>
+                <option value="Active TB">Active TB</option>
+                <option value="Uncertained activity TB">Uncertained activity TB</option>
+                <option value="Inactive/Stable/Old TB">Inactive/Stable/Old TB</option>
+                <option value="ไม่เกี่ยวข้อง">ไม่เกี่ยวข้อง</option>
               </select>
             </div>
           </div>
         </div>
 
-        <!-- ส่วนไวรัสตับ B-C -->
-        <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200 space-y-2">
-          <div class="font-bold text-teal-900 text-xs">2. ผลการคัดกรองไวรัสตับอักเสบ B-C & เบิกจ่าย KTB</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 space-y-2.5">
+          <div class="font-bold text-teal-900">2. ส่วนการคัดกรองไวรัสตับอักเสบ B & C และเบิกจ่าย KTB</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">สถานะคัดกรองตับ B-C</label>
-              <select id="stEditHepStatus" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
-                <option>ยังไม่ตรวจ</option>
-                <option>ตรวจแล้ว (ครบ B+C)</option>
-                <option>ตรวจแล้ว (เฉพาะ B)</option>
-                <option>ตรวจแล้ว (เฉพาะ C)</option>
-                <option>ปฏิเสธ</option>
-                <option>ไม่มีสิทธิ/ไม่เกี่ยวข้อง</option>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะการตรวจตับ B-C</label>
+              <select id="stEditHepStatus" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="ยังไม่ตรวจ">ยังไม่ตรวจ</option>
+                <option value="ตรวจแล้ว (ครบ B+C)">ตรวจแล้ว (ครบ B+C)</option>
+                <option value="ตรวจแล้ว (เฉพาะ B)">ตรวจแล้ว (เฉพาะ B)</option>
+                <option value="ตรวจแล้ว (เฉพาะ C)">ตรวจแล้ว (เฉพาะ C)</option>
+                <option value="ไม่มีสิทธิ/ไม่เกี่ยวข้อง">ไม่มีสิทธิ/ไม่เกี่ยวข้อง</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">วันที่ตรวจตับ B-C</label>
-              <input id="stEditHepDate" type="date" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่ตรวจตับ B-C</label>
+              <input id="stEditHepDate" type="date" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
             </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">ผลตับบี (HBsAg)</label>
-              <select id="stEditHepB" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
-                <option>รอผล/ยังไม่ตรวจ</option>
-                <option>Negative (ลบ)</option>
-                <option>Positive (บวก)</option>
-                <option>ไม่ได้ตรวจ/ไม่มีสิทธิ</option>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ผล HBsAg (ไวรัสตับ B)</label>
+              <select id="stEditHepB" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="รอผล/ยังไม่ตรวจ">รอผล/ยังไม่ตรวจ</option>
+                <option value="Negative (ลบ)">Negative (ลบ)</option>
+                <option value="Positive (บวก)">Positive (บวก)</option>
+                <option value="ไม่ได้ตรวจ/ไม่มีสิทธิ">ไม่ได้ตรวจ/ไม่มีสิทธิ</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-slate-600 mb-0.5">ผลตับซี (Anti-HCV)</label>
-              <select id="stEditHepC" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
-                <option>รอผล/ยังไม่ตรวจ</option>
-                <option>Negative (ลบ)</option>
-                <option>Positive (บวก)</option>
-                <option>ไม่ได้ตรวจ/ไม่มีสิทธิ</option>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ผล Anti-HCV (ไวรัสตับ C)</label>
+              <select id="stEditHepC" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                <option value="รอผล/ยังไม่ตรวจ">รอผล/ยังไม่ตรวจ</option>
+                <option value="Negative (ลบ)">Negative (ลบ)</option>
+                <option value="Positive (บวก)">Positive (บวก)</option>
+                <option value="ไม่ได้ตรวจ/ไม่มีสิทธิ">ไม่ได้ตรวจ/ไม่มีสิทธิ</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs text-slate-600 mb-0.5">การคีย์เบิกจ่าย KTB</label>
-              <select id="stEditKtb" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-teal-800">
-                <option>ยังไม่บันทึก</option>
-                <option>บันทึกเบิกจ่ายแล้ว</option>
-                <option>ติดปัญหาสิทธิ/รอแก้ไข</option>
-                <option>ไม่เกี่ยวข้อง</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">อสม.ผู้รับผิดชอบ</label>
-            <select id="stEditOsm" class="w-full border border-teal-300 rounded-xl px-2.5 py-1.5 bg-teal-50/40"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่นัดคัดกรอง (วัน/เดือน/ปี พ.ศ.)</label>
-            <div class="relative flex items-center">
-              <input id="stEditApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป" oninput="syncThaiDateTextToIso('stEditApptDateDisplay','stEditApptDate',false)" class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 pr-9 text-sm bg-white">
-              <button type="button" onclick="openNativeDatePicker('stEditApptDate')" class="absolute right-2 text-base leading-none cursor-pointer" title="เลือกจากปฏิทิน">📅</button>
-              <input id="stEditApptDate" type="date" onchange="syncIsoDateToThaiDisplay('stEditApptDate','stEditApptDateDisplay',false)" class="sr-only" tabindex="-1">
-            </div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะบันทึกเบิกจ่ายสิทธิ KTB (ธนาคารกรุงไทย)</label>
+            <select id="stEditKtb" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold">
+              <option value="ยังไม่บันทึก">ยังไม่บันทึก</option>
+              <option value="บันทึกเบิกจ่ายแล้ว">✅ บันทึกเบิกจ่ายแล้ว</option>
+              <option value="ไม่เกี่ยวข้อง">ไม่เกี่ยวข้อง</option>
+            </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">การดำเนินการต่อ / หมายเหตุ</label>
-          <textarea id="stEditNote" rows="2" placeholder="เช่น ส่งต่อคลินิก TB, เจาะเลือดยืนยัน HBsAg/HCV..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ / แผนส่งต่อพบแพทย์</label>
+          <textarea id="stEditNote" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeModal('staffModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 cursor-pointer">ยกเลิก</button>
-          <button onclick="submitStaffUpdate()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer">บันทึกผลตรวจ</button>
+          <button onclick="submitStaffUpdate()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white font-semibold shadow-sm cursor-pointer">บันทึกผลการตรวจ</button>
         </div>
       </div>
     </div>
@@ -1075,67 +1083,82 @@
 
   <!-- ==================== Modal แอดมิน: เพิ่ม/แก้ไขผู้ป่วย ==================== -->
   <div id="adminPatientModal" class="no-print fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-3">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-teal-700 to-indigo-700 text-white rounded-t-2xl flex justify-between items-center">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-teal-800 text-white flex justify-between items-center">
         <h3 id="admPatModalTitle" class="font-heading font-bold">➕ เพิ่ม/แก้ไขข้อมูลผู้ป่วย</h3>
         <button onclick="closeModal('adminPatientModal')" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-sm">
+      <div class="p-5 overflow-y-auto space-y-3 text-sm">
         <input type="hidden" id="admPatRow">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ - นามสกุล *</label>
-            <input id="admPatName" type="text" placeholder="เช่น นางสมใจ รักดี" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <input id="admPatName" type="text" placeholder="เช่น นางสมศรี ใจดี" class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">อายุ / วันเกิด</label>
-            <input id="admPatAge" type="text" placeholder="เช่น 65 ปี (12/05/2504)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <input id="admPatAge" type="text" placeholder="เช่น 65 ปี (14/03/2504)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">เลขบัตรประชาชน (CID) *</label>
-            <input id="admPatCid" type="text" maxlength="13" placeholder="13 หลัก" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <input id="admPatCid" type="text" maxlength="13" placeholder="เลข 13 หลัก" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">HN รพ.</label>
+              <input id="admPatHn" type="text" placeholder="เช่น 50012345" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">สิทธิการรักษา</label>
+              <input id="admPatRights" type="text" value="บัตรทอง (UC)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">HN</label>
-            <input id="admPatHn" type="text" placeholder="เช่น 0051234 หรือ -" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">สิทธิการรักษา</label>
-            <input id="admPatRights" type="text" value="บัตรทอง (UC)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ชุมชน</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชุมชนที่รับผิดชอบ *</label>
             <select id="admPatComm" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50"></select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ถนน</label>
-            <input id="admPatRoad" type="text" placeholder="เช่น บรมไตรโลกนารถ" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรศัพท์</label>
-            <input id="admPatPhone" type="text" placeholder="08x-xxxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ถนน</label>
+              <input id="admPatRoad" type="text" placeholder="เช่น สระแก้ว" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรศัพท์</label>
+              <input id="admPatPhone" type="text" placeholder="08x-xxxxxxx" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            </div>
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">ที่อยู่เต็ม</label>
-          <input id="admPatAddr" type="text" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          <input id="admPatAddr" type="text" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ" class="w-full border border-slate-300 rounded-xl px-3 py-2">
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ประเภทสิทธิคัดกรอง</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สิทธิคัดกรองที่ได้รับ</label>
             <select id="admPatType" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-              <option value="ทั้ง X-ray ปอด + ตับ B-C">ทั้ง X-ray ปอด + ตับ B-C</option>
+              <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ทั้ง X-ray ปอด + ตับ B-C</option>
               <option value="เฉพาะ X-ray ปอด (TB)">เฉพาะ X-ray ปอด (TB)</option>
               <option value="เฉพาะ ตับ B-C">เฉพาะ ตับ B-C</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มโรค TB (เช่น CKD+DM)</label>
-            <input id="admPatRisk" type="text" placeholder="DM / CKD / COPD หรือ -" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มโรค TB (ตามแบบรายงานอำเภอ 1–10)</label>
+            <input id="admPatRisk" list="tbRiskOptionsList" type="text" placeholder="เลือกหรือพิมพ์กลุ่มเสี่ยง..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+            <datalist id="tbRiskOptionsList">
+              <option value="DM (HbA1c > 7)">(1) เบาหวาน DM (HbA1c > 7 หรือ FBS > 150)</option>
+              <option value="CKD ระยะ 3-5">(2) โรคไตเรื้อรัง CKD ระยะ 3 – 5</option>
+              <option value="ผู้สูงอายุ ≥60 ปี + COPD">(3.1) ผู้สูงอายุ 60 ปีขึ้นไป มีโรคร่วม (COPD)</option>
+              <option value="ผู้สูงอายุ ≥60 ปี + DM">(3.2) ผู้สูงอายุ 60 ปีขึ้นไป มีโรคร่วม (DM)</option>
+              <option value="ผู้สูงอายุ ≥60 ปี + สูบบุหรี่">(3.3) ผู้สูงอายุ 60 ปีขึ้นไป มีโรคร่วม (สูบบุหรี่)</option>
+              <option value="ผู้สัมผัสโรคร่วมบ้าน ปี 67">(4.1) ผู้สัมผัสโรคร่วมบ้าน ปี 67</option>
+              <option value="ผู้สัมผัสโรคร่วมบ้าน ปี 68">(4.2) ผู้สัมผัสโรคร่วมบ้าน ปี 68</option>
+              <option value="แรงงานต่างด้าว">(5) แรงงานต่างด้าว</option>
+              <option value="ผู้ติดเชื้อ HIV/ผู้ป่วยเอดส์">(6) ผู้ติดเชื้อ HIV/ผู้ป่วยเอดส์</option>
+              <option value="ผู้ป่วยติดเตียง">(7) ผู้ป่วยติดเตียง</option>
+              <option value="ผู้ใช้สารเสพติด,ติดสุราเรื้อรัง">(8) ผู้ใช้สารเสพติด, ติดสุราเรื้อรัง</option>
+              <option value="บุคลากรทางการแพทย์และสาธารณสุข">(9) บุคลากรทางการแพทย์และสาธารณสุข</option>
+              <option value="อสม.">(10) อสม.</option>
+            </datalist>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ค่า HbA1c</label>
@@ -1906,6 +1929,59 @@
       return b > 0 ? ((a / b) * 100).toFixed(1) + '%' : '0.0%';
     }
 
+    // จำแนกกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก
+    function classifyTbRiskGroups(r) {
+      const empty = {
+        dmHigh: false, ckd: false, elderCopd: false, elderDm: false, elderSmoke: false,
+        contact67: false, contact68: false, migrant: false, hiv: false, bedridden: false,
+        substance: false, medStaff: false, osm: false, otherTb: false
+      };
+      if (!hasTB(r)) return empty;
+      const risk = String(r[I.TB_RISK] || '').toUpperCase();
+      const note = String(r[I.NOTE] || '').toUpperCase();
+      const combined = risk + ' ' + note;
+      const meta = parsePatientMeta(r);
+      const isElder60 = meta.ageNum >= 60;
+      const a1c = parseFloat(String(r[I.HBA1C] || '').replace(/[^\d.]/g, ''));
+
+      const hasDm = combined.includes('DM') || combined.includes('เบาหวาน') || combined.includes('E10') || combined.includes('E11');
+      const hasCkd = combined.includes('CKD') || combined.includes('ไต') || combined.includes('N18');
+      const hasCopd = combined.includes('COPD') || combined.includes('ปอดอุดกั้น') || combined.includes('J44');
+      const hasSmoke = combined.includes('สูบบุหรี่') || combined.includes('SMOKE') || combined.includes('บุหรี่');
+
+      const dmHigh = hasDm && (!isNaN(a1c) ? a1c > 7.0 : !isElder60);
+      const ckd = hasCkd;
+      const elderCopd = isElder60 && hasCopd;
+      const elderDm = isElder60 && hasDm;
+      const elderSmoke = isElder60 && hasSmoke;
+      const contact67 = combined.includes('67') && (combined.includes('สัมผัส') || combined.includes('ร่วมบ้าน') || combined.includes('CONTACT'));
+      const contact68 = combined.includes('68') && (combined.includes('สัมผัส') || combined.includes('ร่วมบ้าน') || combined.includes('CONTACT'));
+      const migrant = combined.includes('ต่างด้าว') || combined.includes('MIGRANT') || combined.includes('พม่า') || combined.includes('ลาว') || combined.includes('กัมพูชา');
+      const hiv = combined.includes('HIV') || combined.includes('เอดส์') || combined.includes('B24');
+      const bedridden = combined.includes('ติดเตียง') || combined.includes('BEDRIDDEN');
+      const substance = combined.includes('สารเสพติด') || combined.includes('ติดสุรา') || combined.includes('สุราเรื้อรัง') || combined.includes('ALCOHOL');
+      const medStaff = combined.includes('บุคลากร') || combined.includes('สาธารณสุข') || combined.includes('แพทย์');
+      const osm = combined.includes('อสม') || combined.includes('OSM');
+
+      const anyMatched = dmHigh || ckd || elderCopd || elderDm || elderSmoke || contact67 || contact68 || migrant || hiv || bedridden || substance || medStaff || osm;
+      return { dmHigh, ckd, elderCopd, elderDm, elderSmoke, contact67, contact68, migrant, hiv, bedridden, substance, medStaff, osm, otherTb: !anyMatched };
+    }
+
+    function calcTbRisk10Stats(rows) {
+      const keys = ['dmHigh', 'ckd', 'elderCopd', 'elderDm', 'elderSmoke', 'contact67', 'contact68', 'migrant', 'hiv', 'bedridden', 'substance', 'medStaff', 'osm', 'otherTb'];
+      const s = {};
+      keys.forEach(k => { s[k] = { target: 0, done: 0 }; });
+      rows.forEach(r => {
+        if (!hasTB(r)) return;
+        const g = classifyTbRiskGroups(r);
+        const done = isXrayDone(r);
+        keys.forEach(k => {
+          if (g[k]) { s[k].target++; if (done) s[k].done++; }
+        });
+      });
+      return s;
+    }
+
     // ==================== สลับแท็บ & เติม Dropdown ====================
     function switchTab(tab) {
       const tabs = ['dash', 'osm', 'print', 'reports', 'staff', 'admin'];
@@ -2049,17 +2125,66 @@
               <span>ผลผิดปกติ / ผลบวก</span><span class="text-base">🩺</span>
             </div>
             <div class="text-2xl font-heading font-bold text-rose-600 mt-1">${abnCnt.toLocaleString()}</div>
-            <div class="text-[11px] text-rose-700/80 mt-0.5">กลุ่มต้องติดตามส่งต่อแพทย์</div>
+            <div class="text-[11px] text-rose-800/75 mt-0.5">กลุ่มต้องติดตามส่งต่อแพทย์</div>
           </div>`;
       }
 
-      const commList = commFilter === 'ALL' ? [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'] : [commFilter];
-      const labels = [], tbPctData = [], hepPctData = [], notifyPctData = [];
+      // การ์ดสรุปกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก
+      const tbRiskCardEl = document.getElementById('tbRiskSummaryCard');
+      if (tbRiskCardEl) {
+        const rs = calcTbRisk10Stats(inAreaRows);
+        const items13 = [
+          { code: '(1)', title: 'เบาหวาน DM (HbA1c >7 / FBS >150)', stat: rs.dmHigh, bg: 'bg-orange-50/80 border-orange-200 text-orange-950', numCol: 'text-orange-700' },
+          { code: '(2)', title: 'โรคไตเรื้อรัง CKD ระยะ 3 – 5', stat: rs.ckd, bg: 'bg-emerald-50/80 border-emerald-200 text-emerald-950', numCol: 'text-emerald-700' },
+          { code: '(3.1)', title: 'ผู้สูงอายุ ≥ 60 ปี + COPD', stat: rs.elderCopd, bg: 'bg-sky-50/80 border-sky-200 text-sky-950', numCol: 'text-sky-700' },
+          { code: '(3.2)', title: 'ผู้สูงอายุ ≥ 60 ปี + DM', stat: rs.elderDm, bg: 'bg-blue-50/80 border-blue-200 text-blue-950', numCol: 'text-blue-700' },
+          { code: '(3.3)', title: 'ผู้สูงอายุ ≥ 60 ปี + สูบบุหรี่', stat: rs.elderSmoke, bg: 'bg-indigo-50/80 border-indigo-200 text-indigo-950', numCol: 'text-indigo-700' },
+          { code: '(4.1)', title: 'ผู้สัมผัสโรคร่วมบ้าน ปี 67', stat: rs.contact67, bg: 'bg-violet-50/80 border-violet-200 text-violet-950', numCol: 'text-violet-700' },
+          { code: '(4.2)', title: 'ผู้สัมผัสโรคร่วมบ้าน ปี 68', stat: rs.contact68, bg: 'bg-purple-50/80 border-purple-200 text-purple-950', numCol: 'text-purple-700' },
+          { code: '(5)', title: 'แรงงานต่างด้าว', stat: rs.migrant, bg: 'bg-slate-50 border-slate-300 text-slate-900', numCol: 'text-slate-700' },
+          { code: '(6)', title: 'ผู้ติดเชื้อ HIV / ผู้ป่วยเอดส์', stat: rs.hiv, bg: 'bg-zinc-50 border-zinc-300 text-zinc-900', numCol: 'text-zinc-700' },
+          { code: '(7)', title: 'ผู้ป่วยติดเตียง', stat: rs.bedridden, bg: 'bg-amber-50/80 border-amber-300 text-amber-950', numCol: 'text-amber-700' },
+          { code: '(8)', title: 'ผู้ใช้สารเสพติด, ติดสุราเรื้อรัง', stat: rs.substance, bg: 'bg-rose-50/80 border-rose-200 text-rose-950', numCol: 'text-rose-700' },
+          { code: '(9)', title: 'บุคลากรทางการแพทย์ฯ', stat: rs.medStaff, bg: 'bg-yellow-50/90 border-yellow-300 text-yellow-950', numCol: 'text-yellow-700' },
+          { code: '(10)', title: 'อสม. (เครือข่ายทีม 4: ' + getTotalOsmCount() + ' คน)', stat: rs.osm, bg: 'bg-lime-50/90 border-lime-300 text-lime-950', numCol: 'text-lime-700' }
+        ];
+        tbRiskCardEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-heading font-bold text-amber-900 text-sm md:text-base">🫁 เป้าหมายและผลงาน X-ray ปอด (TB) แยกตามกลุ่มเสี่ยง 10 กลุ่ม (แบบรายงานอำเภอเมืองพิษณุโลก)</h2>
+              <p class="text-[11px] text-slate-500">เป้าหมาย TB ในเขต ${tbTarget.toLocaleString()} ราย • เมื่อหาข้อมูลกลุ่ม 4–10 มาเพิ่มในฐานข้อมูล ตัวเลขจะอัปเดตลงช่องให้อัตโนมัติ${rs.otherTb.target > 0 ? ' (ยังไม่ระบุกลุ่มย่อย: ' + rs.otherTb.target.toLocaleString() + ' ราย)' : ''}</p>
+            </div>
+            <button onclick="switchTab('reports'); setReportMode('tb_risk_5');" class="text-xs bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-xl font-semibold shadow-sm cursor-pointer">
+              📑 เปิดตารางรายงาน 10 กลุ่ม (แบบอำเภอ)
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+            ${items13.map(it => `
+              <div class="p-2.5 rounded-xl border ${it.bg}">
+                <div class="text-[11px] font-bold leading-snug"><span class="inline-block bg-white/90 px-1.5 py-0.5 rounded border border-current/20 mr-1">${it.code}</span>${it.title}</div>
+                <div class="mt-1.5 flex items-baseline justify-between">
+                  <div>
+                    <span class="text-[10px] opacity-75">เป้า:</span>
+                    <span class="text-lg font-heading font-bold ${it.numCol} ml-0.5">${it.stat.target.toLocaleString()}</span>
+                  </div>
+                  <div class="text-right text-[11px] font-semibold">
+                    CXR: <b>${it.stat.done.toLocaleString()}</b> (${pct(it.stat.done, it.stat.target)})
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      const commList = TEN_COMMUNITIES.concat(allRows.some(r => r[I.COMM] === 'ยังไม่ระบุชุมชน (TB)') ? ['ยังไม่ระบุชุมชน (TB)'] : []);
+      const labels = [];
+      const tbPctData = [];
+      const hepPctData = [];
+      const notifyPctData = [];
       let tableHtml = '';
 
       commList.forEach(c => {
         const rowsC = allRows.filter(r => r[I.COMM] === c);
-        if (c === 'ยังไม่ระบุชุมชน (TB)' && rowsC.length === 0) return;
         const inA = rowsC.filter(isInArea);
         const outC = rowsC.length - inA.length;
         const notC = inA.filter(isNotified).length;
@@ -2070,30 +2195,32 @@
         const ktbC = inA.filter(r => hasHep(r) && r[I.KTB] === 'บันทึกเบิกจ่ายแล้ว').length;
         const osmCnt = (OSM_BY_COMMUNITY[c] || []).length;
 
-        labels.push(c === 'ยังไม่ระบุชุมชน (TB)' ? 'ยังไม่ระบุชุมชน' : c);
-        tbPctData.push(tbT > 0 ? Number(((tbD / tbT) * 100).toFixed(1)) : 0);
-        hepPctData.push(hepT > 0 ? Number(((hepD / hepT) * 100).toFixed(1)) : 0);
-        notifyPctData.push(inA.length > 0 ? Number(((notC / inA.length) * 100).toFixed(1)) : 0);
+        if (c !== 'ยังไม่ระบุชุมชน (TB)') {
+          labels.push(c);
+          tbPctData.push(tbT > 0 ? Number(((tbD / tbT) * 100).toFixed(1)) : 0);
+          hepPctData.push(hepT > 0 ? Number(((hepD / hepT) * 100).toFixed(1)) : 0);
+          notifyPctData.push(inA.length > 0 ? Number(((notC / inA.length) * 100).toFixed(1)) : 0);
+        }
 
+        const activeRow = commFilter === c ? 'bg-teal-50/80 font-semibold' : 'hover:bg-slate-50';
         tableHtml += `
-          <tr class="hover:bg-slate-50 whitespace-nowrap">
-            <td class="px-3 py-2 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-100">${esc(c)}</td>
-            <td class="px-2 py-2 text-center text-teal-700 font-semibold">${osmCnt || '-'}</td>
-            <td class="px-2 py-2 text-right font-bold">${inA.length.toLocaleString()}</td>
-            <td class="px-2 py-2 text-right text-slate-400">${outC.toLocaleString()}</td>
-            <td class="px-2 py-2 text-right text-sky-700">${notC.toLocaleString()} <span class="text-xs text-slate-400">(${pct(notC, inA.length)})</span></td>
-            <td class="px-2 py-2 text-right">${tbT.toLocaleString()}</td>
-            <td class="px-2 py-2 text-right font-semibold text-amber-700">${tbD.toLocaleString()} <span class="text-xs">(${pct(tbD, tbT)})</span></td>
-            <td class="px-2 py-2 text-right">${hepT.toLocaleString()}</td>
-            <td class="px-2 py-2 text-right font-semibold text-emerald-700">${hepD.toLocaleString()} <span class="text-xs">(${pct(hepD, hepT)})</span></td>
-            <td class="px-2 py-2 text-right text-teal-700 font-semibold">${ktbC.toLocaleString()}</td>
+          <tr class="${activeRow} cursor-pointer transition" onclick="document.getElementById('dashCommunity').value='${esc(c)}'; renderDashboard();">
+            <td class="px-3 py-2.5 font-semibold text-slate-800 sticky left-0 z-10 bg-white">${esc(c)}</td>
+            <td class="px-2 py-2.5 text-center text-teal-700 font-semibold">${osmCnt || '-'}</td>
+            <td class="px-2 py-2.5 text-right font-bold text-slate-900">${inA.length.toLocaleString()}</td>
+            <td class="px-2 py-2.5 text-right text-slate-400">${outC.toLocaleString()}</td>
+            <td class="px-2 py-2.5 text-right text-sky-700">${notC.toLocaleString()} <span class="text-[11px] text-slate-400">(${pct(notC, inA.length)})</span></td>
+            <td class="px-2 py-2.5 text-right text-slate-600">${tbT.toLocaleString()}</td>
+            <td class="px-2 py-2.5 text-right text-amber-600 font-semibold">${tbD.toLocaleString()} <span class="text-[11px] text-slate-400">(${pct(tbD, tbT)})</span></td>
+            <td class="px-2 py-2.5 text-right text-slate-600">${hepT.toLocaleString()}</td>
+            <td class="px-2 py-2.5 text-right text-emerald-600 font-semibold">${hepD.toLocaleString()} <span class="text-[11px] text-slate-400">(${pct(hepD, hepT)})</span></td>
+            <td class="px-2 py-2.5 text-right text-teal-800 font-semibold">${ktbC.toLocaleString()}</td>
           </tr>`;
       });
 
-      const tbody = document.getElementById('dashTableBody');
-      if (tbody) tbody.innerHTML = tableHtml;
+      const tbodyEl = document.getElementById('summaryTableBody');
+      if (tbodyEl) tbodyEl.innerHTML = tableHtml;
 
-      // วาดกราฟเปรียบเทียบรายชุมชน และสัดส่วนผลการคัดกรอง (ถ้ามี Chart.js)
       if (typeof Chart !== 'undefined') {
         const c1 = document.getElementById('communityChart');
         if (c1) {
@@ -2967,16 +3094,18 @@
       showToast('📊 ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว');
     }
 
-    // ==================== 3.5 ศูนย์พิมพ์รายงาน 5 แบบ ====================
+    // ==================== 3.5 ศูนย์พิมพ์รายงาน 6 แบบ ====================
     function setReportMode(mode) {
       currentReportMode = mode;
-      const modes = ['appt_list', 'appt_summary', 'results_list', 'abnormal_list', 'pending_list'];
+      const modes = ['appt_list', 'appt_summary', 'results_list', 'abnormal_list', 'pending_list', 'tb_risk_5'];
       modes.forEach(m => {
         const btn = document.getElementById('rep-btn-' + m);
         if (!btn) return;
         btn.className = m === mode
           ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-teal-700 text-white border-teal-700 shadow-sm'
-          : 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          : (m === 'tb_risk_5'
+            ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+            : 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100');
       });
       renderReportPreview();
     }
@@ -3108,19 +3237,22 @@
             </table>
             ${buildReportFooterHtml()}
           </div>`;
-        return { html, headers, csvRows, filename: `รายงาน2_สรุปยอดมาตามนัด_ปี${FISCAL_YEAR}` };
+        return { html, headers, csvRows, filename: `รายงาน2_สรุปมาตามนัดรายชุมชน_ปี${FISCAL_YEAR}` };
       }
 
       if (currentReportMode === 'results_list') {
         const list = base.filter(r => isXrayDone(r) || isHepDone(r));
-        const headers = ['ที่', 'ชื่อ - นามสกุล', 'CID / HN', 'ชุมชน', 'ผล X-ray ปอด', 'ผลตับบี (HBsAg)', 'ผลตับซี (Anti-HCV)', 'เบิกจ่าย KTB', 'ผู้บันทึกผล'];
+        const headers = ['ที่', 'ชื่อ - นามสกุล', 'CID', 'ชุมชน', 'ผล X-ray ปอด (TB)', 'ผล HBsAg (ตับ B)', 'ผล Anti-HCV (ตับ C)', 'เบิกจ่าย KTB'];
         const csvRows = list.map((r, i) => [
-          i + 1, r[I.NAME], `${r[I.CID]} / ${r[I.HN]}`, r[I.COMM],
-          r[I.XRAY_RES], r[I.HEP_B_RES], r[I.HEP_C_RES], r[I.KTB], r[I.UPDATED] || '-'
+          i + 1, r[I.NAME], r[I.CID], r[I.COMM],
+          hasTB(r) ? `${r[I.XRAY_ST]} : ${r[I.XRAY_RES]}` : 'ไม่มีสิทธิ',
+          hasHep(r) ? r[I.HEP_B_RES] : 'ไม่มีสิทธิ',
+          hasHep(r) ? r[I.HEP_C_RES] : 'ไม่มีสิทธิ',
+          hasHep(r) ? r[I.KTB] : 'ไม่เกี่ยวข้อง'
         ]);
         const html = `
           <div class="report-sheet">
-            ${buildReportHeaderHtml('รายงานที่ 3: รายงานผลการตรวจคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C', `พื้นที่: ${commLabel} • จำนวนผู้มีผลตรวจแล้ว ${list.length.toLocaleString()} ราย`)}
+            ${buildReportHeaderHtml('รายงานที่ 3: รายงานผลการตรวจคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C', `พื้นที่: ${commLabel} • จำนวนผู้มีผลการตรวจแล้ว ${list.length.toLocaleString()} ราย`)}
             <table class="report-table">
               <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
               <tbody>
@@ -3130,12 +3262,11 @@
                     <td style="font-weight:600;">${esc(row[1])}</td>
                     <td style="text-align:center;">${esc(row[2])}</td>
                     <td>${esc(row[3])}</td>
-                    <td style="text-align:center;">${esc(row[4])}</td>
+                    <td>${esc(row[4])}</td>
                     <td style="text-align:center;">${esc(row[5])}</td>
                     <td style="text-align:center;">${esc(row[6])}</td>
                     <td style="text-align:center;">${esc(row[7])}</td>
-                    <td>${esc(row[8])}</td>
-                  </tr>`).join('') : `<tr><td colspan="9" style="text-align:center; padding:16px;">ยังไม่มีผลการตรวจตามเงื่อนไข</td></tr>`}
+                  </tr>`).join('') : `<tr><td colspan="8" style="text-align:center; padding:16px;">ยังไม่มีข้อมูลผลการตรวจตามเงื่อนไข</td></tr>`}
               </tbody>
             </table>
             ${buildReportFooterHtml()}
@@ -3145,33 +3276,116 @@
 
       if (currentReportMode === 'abnormal_list') {
         const list = base.filter(r => isXrayAbn(r) || r[I.HEP_B_RES] === 'Positive (บวก)' || r[I.HEP_C_RES] === 'Positive (บวก)');
-        const headers = ['ที่', 'ชื่อ - นามสกุล', 'เบอร์โทร / ที่อยู่', 'ชุมชน / อสม.', 'ผล X-ray ปอด', 'ผลตับบี (HBsAg)', 'ผลตับซี (Anti-HCV)', 'แผนการดำเนินการต่อ / ส่งต่อ'];
-        const csvRows = list.map((r, i) => [
-          i + 1, `${r[I.NAME]} (${r[I.AGE]})`, `${r[I.PHONE]} • ${r[I.ADDR]}`,
-          `${r[I.COMM]} / ${r[I.OSM] || '-'}`, r[I.XRAY_RES], r[I.HEP_B_RES], r[I.HEP_C_RES], r[I.NOTE] || 'รอประสานส่งต่อพบแพทย์'
-        ]);
+        const headers = ['ที่', 'ชื่อ - นามสกุล', 'เบอร์โทร', 'ชุมชน / อสม.', 'ความผิดปกติที่พบ (TB / ตับ B / ตับ C)', 'แผนติดตาม / ส่งต่อพบแพทย์'];
+        const csvRows = list.map((r, i) => {
+          const abn = [];
+          if (isXrayAbn(r)) abn.push(`X-ray: ${r[I.XRAY_RES]}`);
+          if (r[I.HEP_B_RES] === 'Positive (บวก)') abn.push('HBsAg: Positive (บวก)');
+          if (r[I.HEP_C_RES] === 'Positive (บวก)') abn.push('Anti-HCV: Positive (บวก)');
+          return [i + 1, r[I.NAME], r[I.PHONE], `${r[I.COMM]} / ${r[I.OSM] || '-'}`, abn.join(' | '), r[I.NOTE] || 'นัดยืนยันผล / พบแพทย์ประจำทีม'];
+        });
         const html = `
           <div class="report-sheet">
-            ${buildReportHeaderHtml('รายงานที่ 4: รายชื่อผู้พบผลผิดปกติ / ผลบวก (กลุ่มต้องส่งต่อรักษาและติดตามใกล้ชิด)', `พื้นที่: ${commLabel} • พบผู้มีความผิดปกติ/ผลบวก ${list.length.toLocaleString()} ราย`)}
+            ${buildReportHeaderHtml('รายงานที่ 4: ทะเบียนติดตามผู้มีผลคัดกรองผิดปกติ / ผลบวก (ส่งต่อแพทย์)', `พื้นที่: ${commLabel} • จำนวนผู้ต้องติดตามดูแลต่อเนื่อง ${list.length.toLocaleString()} ราย`)}
             <table class="report-table">
               <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
               <tbody>
                 ${csvRows.length ? csvRows.map(row => `
-                  <tr style="background:#fff1f2;">
-                    <td style="text-align:center; font-weight:bold;">${row[0]}</td>
-                    <td style="font-weight:bold;">${esc(row[1])}</td>
-                    <td>${esc(row[2])}</td>
+                  <tr>
+                    <td style="text-align:center;">${row[0]}</td>
+                    <td style="font-weight:600;">${esc(row[1])}</td>
+                    <td style="text-align:center;">${esc(row[2])}</td>
                     <td>${esc(row[3])}</td>
-                    <td style="text-align:center; font-weight:bold; color:#be123c;">${esc(row[4])}</td>
-                    <td style="text-align:center; font-weight:bold; color:#be123c;">${esc(row[5])}</td>
-                    <td style="text-align:center; font-weight:bold; color:#be123c;">${esc(row[6])}</td>
-                    <td>${esc(row[7])}</td>
-                  </tr>`).join('') : `<tr><td colspan="8" style="text-align:center; padding:16px;">ยังไม่พบรายชื่อที่มีผลผิดปกติหรือผลบวก</td></tr>`}
+                    <td style="font-weight:bold; color:#b91c1c;">${esc(row[4])}</td>
+                    <td>${esc(row[5])}</td>
+                  </tr>`).join('') : `<tr><td colspan="6" style="text-align:center; padding:16px;">ไม่พบผู้มีผลผิดปกติหรือผลบวกตามเงื่อนไข</td></tr>`}
               </tbody>
             </table>
             ${buildReportFooterHtml()}
           </div>`;
-        return { html, headers, csvRows, filename: `รายงาน4_กลุ่มผิดปกติและผลบวก_ปี${FISCAL_YEAR}` };
+        return { html, headers, csvRows, filename: `รายงาน4_ผลผิดปกติและส่งต่อแพทย์_ปี${FISCAL_YEAR}` };
+      }
+
+      // รายงานที่ 6: แบบรายงานการเอกซเรย์ค้นหาผู้ติดเชื้อวัณโรคในกลุ่มเสี่ยง 10 กลุ่ม (13 ช่องย่อย ตามแบบอำเภอเมืองพิษณุโลก)
+      if (currentReportMode === 'tb_risk_5') {
+        const comms = comm === 'ALL' ? TEN_COMMUNITIES : [comm];
+        const groupCols = [
+          { key: 'dmHigh', label: '(1) ผู้ป่วยเบาหวาน DM<br>(HbA1c &gt;7 หรือ FBS&gt;150 mg%)', bg: '#ffedd5' },
+          { key: 'ckd', label: '(2) ผู้ป่วยโรคเรื้อรัง CKD<br>ระยะของโรคที่ 3 – 5', bg: '#4ade80' },
+          { key: 'elderCopd', label: '(3.1) ผู้สูงอายุ 60 ปีขึ้นไป<br>มีโรคร่วม (COPD)', bg: '#bfdbfe' },
+          { key: 'elderDm', label: '(3.2) ผู้สูงอายุ 60 ปีขึ้นไป<br>มีโรคร่วม (DM)', bg: '#bfdbfe' },
+          { key: 'elderSmoke', label: '(3.3) ผู้สูงอายุ 60 ปีขึ้นไป<br>มีโรคร่วม (สูบบุหรี่)', bg: '#bfdbfe' },
+          { key: 'contact67', label: '(4.1) ผู้สัมผัสโรคร่วมบ้าน<br>ปี 67', bg: '#e0e7ff' },
+          { key: 'contact68', label: '(4.2) ผู้สัมผัสโรคร่วมบ้าน<br>ปี 68', bg: '#e0e7ff' },
+          { key: 'migrant', label: '(5) แรงงานต่างด้าว', bg: '#e2e8f0' },
+          { key: 'hiv', label: '(6) ผู้ติดเชื้อ HIV/<br>ผู้ป่วยเอดส์', bg: '#e2e8f0' },
+          { key: 'bedridden', label: '(7) ผู้ป่วยติดเตียง', bg: '#fed7aa' },
+          { key: 'substance', label: '(8) ผู้ใช้สารเสพติด,<br>ติดสุราเรื้อรัง', bg: '#fca5a5' },
+          { key: 'medStaff', label: '(9) บุคลากรทางการแพทย์<br>และสาธารณสุข', bg: '#fef08a' },
+          { key: 'osm', label: '(10) อสม.', bg: '#fef08a' }
+        ];
+        const headers = ['หมู่บ้าน / ชุมชน'];
+        groupCols.forEach(g => {
+          const cleanName = g.label.replace(/<br>/g, ' ').replace(/&gt;/g, '>');
+          headers.push(cleanName + ' เป้าหมาย', cleanName + ' CXR', cleanName + ' ร้อยละ');
+        });
+
+        const csvRows = [];
+        const teamInArea = base.filter(isInArea);
+        const makeRowArr = (label, st) => {
+          const arr = [label];
+          groupCols.forEach(g => {
+            arr.push(st[g.key].target, st[g.key].done, pct(st[g.key].done, st[g.key].target));
+          });
+          return arr;
+        };
+
+        csvRows.push(makeRowArr(comm === 'ALL' ? 'รวมทั้งหมด PCC 2 ทีม 4' : 'รวม ' + comm, calcTbRisk10Stats(teamInArea)));
+        if (comm === 'ALL') {
+          comms.forEach((c, idx) => {
+            const cRows = base.filter(r => r[I.COMM] === c && isInArea(r));
+            csvRows.push(makeRowArr(`${idx + 1}. ชุมชน${c}`, calcTbRisk10Stats(cRows)));
+          });
+        }
+
+        const html = `
+          <div class="report-sheet">
+            <div style="margin-bottom:10px; font-size:14px; line-height:1.6;">
+              <div style="font-size:16.5px; font-weight:bold;">แบบรายงานการเอกซเรย์ค้นหาผู้ติดเชื้อวัณโรคในกลุ่มเสี่ยง (ครบทั้ง 10 กลุ่มเป้าหมาย)</div>
+              <div>อำเภอเมืองพิษณุโลก &nbsp;&nbsp; ปีงบประมาณ พ.ศ. <b>${FISCAL_YEAR}</b></div>
+              <div>สถานบริการ: <span style="background:#dcfce7; padding:2px 10px; font-weight:bold;">ศูนย์สุขภาพชุมชนเมือง (PCC 2 ทีม 4)</span></div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="report-table" style="font-size:11.5px;">
+                <thead>
+                  <tr>
+                    <th rowspan="2" style="min-width:145px; background:#cbd5e1;">หมู่บ้าน / ชุมชน</th>
+                    ${groupCols.map(g => `<th colspan="3" style="background:${g.bg}; min-width:130px;">${g.label}</th>`).join('')}
+                  </tr>
+                  <tr>
+                    ${groupCols.map(g => `
+                      <th style="background:${g.bg};">เป้าหมาย</th>
+                      <th style="background:${g.bg};">CXR</th>
+                      <th style="background:#fef08a; color:#dc2626;">ร้อยละ</th>
+                    `).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${csvRows.map((row, idx) => {
+                    const isTeamRow = idx === 0;
+                    const rowStyle = isTeamRow ? 'background:#fef9c3; font-weight:bold; font-size:12.5px;' : '';
+                    let cells = `<td style="font-weight:bold; white-space:nowrap;">${esc(row[0])}</td>`;
+                    for (let i = 1; i < row.length; i += 3) {
+                      cells += `<td style="text-align:center; background:#f0fdf4;">${row[i]}</td><td style="text-align:center;">${row[i + 1]}</td><td style="text-align:center;">${row[i + 2]}</td>`;
+                    }
+                    return `<tr style="${rowStyle}">${cells}</tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            ${buildReportFooterHtml()}
+          </div>`;
+        return { html, headers, csvRows, filename: `แบบรายงานกลุ่มเสี่ยง_Xray_10กลุ่ม_ทีม4_ปี${FISCAL_YEAR}` };
       }
 
       // รายงานที่ 5: ผู้ค้างตรวจ & ค้างบันทึกเบิกจ่าย KTB
