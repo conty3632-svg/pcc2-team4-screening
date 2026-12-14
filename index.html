@@ -810,6 +810,17 @@
                 </p>
                 <button onclick="confirmNextYearRollover()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🚀 เริ่มรอบปีงบประมาณใหม่ (+1 ปี)</button>
               </div>
+
+              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2 text-xs sm:text-sm text-teal-950">
+                <div class="font-bold">🔄 ซิงค์ฐานข้อมูลอัตโนมัติ (กรองเฉพาะ 10 ชุมชนทีม 4 + ดึง X-ray ปี 69 + ตัดสิทธิ์ตรวจตับปี 69)</div>
+                <p class="text-xs text-teal-800 leading-relaxed">
+                  ระบบจะดำเนินการ 4 ขั้นตอนอัตโนมัติ: (1) อ่านรายชื่อ 10 ชุมชนจากแท็บ <b>"รายชื่อชุมชนทีม 4"</b> และเติมชุมชนจาก <b>"ติดตามผล X-ray ปี 70"</b>,
+                  (2) <b>คัดรายชื่อที่ชุมชนว่างหรือไม่ตรง 10 ชุมชนออก</b> (ย้ายไปแท็บสำรองนอกเขต เพื่อให้ไฟล์เล็กลงและโหลดไว),
+                  (3) จับคู่และดึงรายชื่อจาก <b>"รายชื่อ x-ray เก่า ปี 69"</b> มาติดตามซ้ำ และ
+                  (4) บันทึกรายชื่อ <b>"รายชื่อไวรัสตับเก่า ปี 69"</b> ลงทะเบียน <b>"ทะเบียน_ตรวจตับแล้ว"</b> พร้อมตัดสิทธิ์คัดกรองตับเพื่อไม่ให้ อสม. ตามซ้ำ
+                </p>
+                <button onclick="confirmSyncMasterDatabase()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">🔄 ซิงค์และคัดกรองฐานข้อมูลจากชีตทันที</button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1340,7 +1351,7 @@
     };
 
     // ใส่ลิงก์ Google Apps Script Web App (/exec) ตรงนี้ได้เลยหากต้องการให้ทุกเครื่องเชื่อมต่ออัตโนมัติ
-    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1_gM8RAgXC4Xkr0KOWdweK_1GMB3MuzJ4UOM0plTvDvc4E9i6Y9IKgw3aIInkfXhO2Q/exec';
+    const DEFAULT_GAS_API_URL = '';
     const IS_GAS_IFRAME = Boolean(window.google && google.script && google.script.run);
     const STAFF_PIN = '2570';
 
@@ -1867,10 +1878,16 @@
       return r[I.AREA] === 'ในเขตพื้นที่รับผิดชอบ';
     }
     function hasTB(r) {
-      return r[I.TB_ELIG] !== 'ไม่มีสิทธิ' && r[I.TYPE] !== 'เฉพาะ ตับ B-C' && r[I.TYPE] !== 'ใช้สิทธิแล้ว (ครบตลอดชีวิต)';
+      return r[I.TB_ELIG] !== 'ไม่มีสิทธิ' && r[I.TYPE] !== 'เฉพาะ ตับ B-C' && r[I.TYPE] !== 'ใช้สิทธิแล้ว (ครบตลอดชีวิต)' && !String(r[I.TYPE] || '').startsWith('ใช้สิทธิแล้ว');
     }
     function hasHep(r) {
-      return r[I.HEP_LEVEL] !== 'ไม่มีสิทธิ' && r[I.HEP_LEVEL] !== 'ใช้สิทธิแล้ว' && r[I.TYPE] !== 'เฉพาะ X-ray ปอด (TB)' && r[I.TYPE] !== 'ใช้สิทธิแล้ว (ครบตลอดชีวิต)';
+      return r[I.HEP_LEVEL] !== 'ไม่มีสิทธิ' && r[I.HEP_LEVEL] !== 'ใช้สิทธิแล้ว' && r[I.TYPE] !== 'เฉพาะ X-ray ปอด (TB)' && !String(r[I.TYPE] || '').startsWith('ใช้สิทธิแล้ว');
+    }
+    function hasPastXray69(r) {
+      return String(r[I.NOTE] || '').includes('X-ray ปี 69');
+    }
+    function hasPastHep69(r) {
+      return String(r[I.HEP_SUM] || '').includes('เคยตรวจตับปี 69') || String(r[I.NOTE] || '').includes('เคยตรวจตับปี 69') || String(r[I.TYPE] || '').includes('เคยตรวจตับปี 69');
     }
     function isNotified(r) {
       return r[I.NOTIFY] === 'แจก/แจ้งถึงมือแล้ว' || r[I.NOTIFY] === 'ฝากญาติ';
@@ -2207,11 +2224,21 @@
         ? `<span class="badge bg-indigo-100 text-indigo-800">★ ทั้ง X-ray + ตับ B-C</span>`
         : r[I.TYPE] === 'เฉพาะ X-ray ปอด (TB)'
           ? `<span class="badge bg-amber-100 text-amber-800">X-ray ปอด</span>`
-          : `<span class="badge bg-teal-100 text-teal-800">ตับ B-C</span>`;
+          : String(r[I.TYPE] || '').startsWith('ใช้สิทธิแล้ว')
+            ? `<span class="badge bg-emerald-100 text-emerald-800">✅ ${esc(r[I.TYPE])}</span>`
+            : `<span class="badge bg-teal-100 text-teal-800">ตับ B-C</span>`;
 
       const areaBadge = isInArea(r)
         ? ''
         : `<span class="badge bg-rose-100 text-rose-700">${esc(r[I.AREA])}</span>`;
+
+      const pastXrayBadge = hasPastXray69(r)
+        ? `<span class="badge bg-orange-100 text-orange-800 border border-orange-300">🔄 เคย X-ray ปี 69 (ติดตามซ้ำ)</span>`
+        : '';
+
+      const pastHepBadge = hasPastHep69(r)
+        ? `<span class="badge bg-emerald-50 text-emerald-800 border border-emerald-300">✅ เคยตรวจตับปี 69 (ไม่ต้องตามซ้ำ)</span>`
+        : '';
 
       const tbDetail = hasTB(r)
         ? `<span class="badge bg-amber-50 text-amber-900 border border-amber-200">TB: ${esc(r[I.TB_RISK])}${r[I.HBA1C] && r[I.HBA1C] !== '-' ? ' (A1c ' + esc(r[I.HBA1C]) + ')' : ''}</span>`
@@ -2265,7 +2292,7 @@
             <div class="flex flex-wrap gap-1">${typeBadge}${areaBadge}</div>
           </div>
           <div class="text-xs text-slate-700 mt-2">📍 ${esc(r[I.ADDR])} &nbsp;|&nbsp; ${phoneHtml}</div>
-          <div class="flex flex-wrap gap-1.5 mt-2">${tbDetail}${hepDetail}</div>
+          <div class="flex flex-wrap gap-1.5 mt-2">${pastXrayBadge}${pastHepBadge}${tbDetail}${hepDetail}</div>
           ${r[I.NOTE] ? `<div class="text-xs text-slate-500 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">💬 หมายเหตุ: ${esc(r[I.NOTE])}</div>` : ''}
           ${footerHtml}
         </div>`;
@@ -4048,6 +4075,41 @@
       );
     }
 
+    function confirmSyncMasterDatabase() {
+      if (!isBackendConnected()) {
+        showToast('⚠️ ฟีเจอร์นี้ต้องเชื่อมต่อกับ Google Sheets จริงก่อน');
+        return;
+      }
+      openConfirmModal(
+        'ยืนยันซิงค์ฐานข้อมูลอัตโนมัติใช่หรือไม่? ระบบจะคัดรายชื่อที่ชุมชนว่างหรือไม่ตรง 10 ชุมชนทีม 4 ย้ายไปเก็บแท็บสำรองนอกเขต ดึงรายชื่อ X-ray ปี 69 มาติดตามซ้ำ และบันทึก/ตัดสิทธิ์รายชื่อตรวจตับปี 69 อัตโนมัติ',
+        async () => {
+          try {
+            showGasLoading('กำลังซิงค์และคัดกรองฐานข้อมูล 10 ชุมชนทีม 4...', 'ประมวลผล X-ray ปี 69 และทะเบียนตรวจตับปี 69', 20);
+            const res = await gasCall('adminSyncMasterDatabase', getAuthPayload());
+            if (!res || !res.success) {
+              hideGasLoading();
+              showToast('⚠️ ' + ((res && res.message) || 'ซิงค์ฐานข้อมูลไม่สำเร็จ'));
+              return;
+            }
+            const meta = await gasCall('refreshMetaOnly', getAuthPayload());
+            if (meta && meta.success && meta.osmByCommunity) {
+              OSM_BY_COMMUNITY = meta.osmByCommunity;
+            }
+            allRows = await loadAllPatientsFromGas(res.totalRows);
+            hideGasLoading();
+            syncAllViews();
+            showToast(
+              `✅ ซิงค์สำเร็จ! เติมชุมชน ${res.filledCommCount} ราย • คัดออกนอกเขต ${res.excludedCount} ราย • X-ray ปี 69 (จับคู่ ${res.matchedXray69Count} / เพิ่มใหม่ ${res.addedXray69Count}) • ตัดสิทธิ์ตับปี 69 จำนวน ${res.excludedHep69Count} ราย`,
+              6500
+            );
+          } catch (err) {
+            hideGasLoading();
+            showToast('⚠️ ซิงค์ฐานข้อมูลไม่สำเร็จ: ' + err.message);
+          }
+        }
+      );
+    }
+
     function exportAllPatientsCsv() {
       const headers = ['ลำดับ', 'ประเภทสิทธิรวม', 'ชุมชน', 'ถนน', 'CID', 'HN', 'ชื่อ-นามสกุล', 'อายุ/วันเกิด', 'เบอร์โทร', 'ที่อยู่เต็ม', 'กลุ่มโรค TB', 'HbA1c', 'สรุปสิทธิ ตับ B-C', 'อสม.', 'สถานะพื้นที่', 'สถานะแจ้งนัด', 'สถานะมา X-ray', 'ผล X-ray', 'สถานะตรวจตับ', 'ผลตับ B', 'ผลตับ C', 'เบิกจ่าย KTB', 'หมายเหตุ'];
       const lines = [headers.join(',')];
@@ -4291,10 +4353,10 @@
       document.getElementById('printStaffSelect').value = val;
       document.getElementById('reportStaffSelect').value = val;
     }
-    function showToast(msg) {
+    function showToast(msg, durationMs) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3200);
+      setTimeout(() => t.classList.add('hidden'), durationMs || 3200);
     }
 
     if (document.readyState === 'loading') {
