@@ -1374,7 +1374,7 @@
     };
 
     // ใส่ลิงก์ Google Apps Script Web App (/exec) ตรงนี้ได้เลยหากต้องการให้ทุกเครื่องเชื่อมต่ออัตโนมัติ
-    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1_gM8RAgXC4Xkr0KOWdweK_1GMB3MuzJ4UOM0plTvDvc4E9i6Y9IKgw3aIInkfXhO2Q/exec';
+    const DEFAULT_GAS_API_URL = '';
     const IS_GAS_IFRAME = Boolean(window.google && google.script && google.script.run);
     const STAFF_PIN = '2570';
 
@@ -1960,14 +1960,17 @@
       const hiv = combined.includes('HIV') || combined.includes('เอดส์') || combined.includes('B24');
       const bedridden = combined.includes('ติดเตียง') || combined.includes('BEDRIDDEN');
       const substance = combined.includes('สารเสพติด') || combined.includes('ติดสุรา') || combined.includes('สุราเรื้อรัง') || combined.includes('ALCOHOL');
-      const medStaff = combined.includes('บุคลากร') || combined.includes('สาธารณสุข') || combined.includes('แพทย์');
+      const medStaff = combined.includes('บุคลากร') || combined.includes('สาธารณสุข') || combined.includes('MEDICAL');
       const osm = combined.includes('อสม') || combined.includes('OSM');
-
-      const anyMatched = dmHigh || ckd || elderCopd || elderDm || elderSmoke || contact67 || contact68 || migrant || hiv || bedridden || substance || medStaff || osm;
-      return { dmHigh, ckd, elderCopd, elderDm, elderSmoke, contact67, contact68, migrant, hiv, bedridden, substance, medStaff, osm, otherTb: !anyMatched };
+      const matchedAny = dmHigh || ckd || elderCopd || elderDm || elderSmoke || contact67 || contact68 || migrant || hiv || bedridden || substance || medStaff || osm;
+      return {
+        dmHigh, ckd, elderCopd, elderDm, elderSmoke,
+        contact67, contact68, migrant, hiv, bedridden,
+        substance, medStaff, osm, otherTb: !matchedAny
+      };
     }
 
-    function calcTbRisk10Stats(rows) {
+    function calcTbRisk10Stats(rows, commFilterList) {
       const keys = ['dmHigh', 'ckd', 'elderCopd', 'elderDm', 'elderSmoke', 'contact67', 'contact68', 'migrant', 'hiv', 'bedridden', 'substance', 'medStaff', 'osm', 'otherTb'];
       const s = {};
       keys.forEach(k => { s[k] = { target: 0, done: 0 }; });
@@ -1979,6 +1982,13 @@
           if (g[k]) { s[k].target++; if (done) s[k].done++; }
         });
       });
+      // ดึงจำนวน อสม. จากฐานข้อมูลเครือข่าย อสม. ประจำชุมชน (OSM_BY_COMMUNITY) มาเป็นเป้าหมายช่อง (10) อัตโนมัติ
+      if (Array.isArray(commFilterList)) {
+        const osmRosterCount = commFilterList.reduce((sum, c) => sum + ((OSM_BY_COMMUNITY[c] && OSM_BY_COMMUNITY[c].length) || 0), 0);
+        if (osmRosterCount > s.osm.target) {
+          s.osm.target = osmRosterCount;
+        }
+      }
       return s;
     }
 
@@ -2132,9 +2142,10 @@
       // การ์ดสรุปกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก (นับเฉพาะที่มีชื่อชุมชนใน 10 ชุมชนทีม 4)
       const tbRiskCardEl = document.getElementById('tbRiskSummaryCard');
       if (tbRiskCardEl) {
-        const team10InArea = inAreaRows.filter(r => TEN_COMMUNITIES.includes(r[I.COMM]));
+        const targetComms = commFilter === 'ALL' ? TEN_COMMUNITIES : (TEN_COMMUNITIES.includes(commFilter) ? [commFilter] : []);
+        const team10InArea = inAreaRows.filter(r => targetComms.includes(r[I.COMM]));
         const tbTarget10 = team10InArea.filter(hasTB).length;
-        const rs = calcTbRisk10Stats(team10InArea);
+        const rs = calcTbRisk10Stats(team10InArea, targetComms);
         const items13 = [
           { code: '(1)', title: 'เบาหวาน DM (HbA1c >7 / FBS >150)', stat: rs.dmHigh, bg: 'bg-orange-50/80 border-orange-200 text-orange-950', numCol: 'text-orange-700' },
           { code: '(2)', title: 'โรคไตเรื้อรัง CKD ระยะ 3 – 5', stat: rs.ckd, bg: 'bg-emerald-50/80 border-emerald-200 text-emerald-950', numCol: 'text-emerald-700' },
@@ -3333,7 +3344,7 @@
         });
 
         const csvRows = [];
-        const teamInArea = base.filter(r => isInArea(r) && TEN_COMMUNITIES.includes(r[I.COMM]));
+        const teamInArea = base.filter(r => isInArea(r) && comms.includes(r[I.COMM]));
         const makeRowArr = (label, st) => {
           const arr = [label];
           groupCols.forEach(g => {
@@ -3342,11 +3353,11 @@
           return arr;
         };
 
-        csvRows.push(makeRowArr(comm === 'ALL' ? 'รวมทั้งหมด PCC 2 ทีม 4 (10 ชุมชน)' : 'รวม ' + comm, calcTbRisk10Stats(teamInArea)));
+        csvRows.push(makeRowArr(comm === 'ALL' ? 'รวมทั้งหมด PCC 2 ทีม 4 (10 ชุมชน)' : 'รวม ' + comm, calcTbRisk10Stats(teamInArea, comms)));
         if (comm === 'ALL') {
           comms.forEach((c, idx) => {
             const cRows = base.filter(r => r[I.COMM] === c && isInArea(r));
-            csvRows.push(makeRowArr(`${idx + 1}. ชุมชน${c}`, calcTbRisk10Stats(cRows)));
+            csvRows.push(makeRowArr(`${idx + 1}. ชุมชน${c}`, calcTbRisk10Stats(cRows, [c])));
           });
         }
 
