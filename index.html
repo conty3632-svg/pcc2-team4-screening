@@ -1374,7 +1374,7 @@
     };
 
     // ใส่ลิงก์ Google Apps Script Web App (/exec) ตรงนี้ได้เลยหากต้องการให้ทุกเครื่องเชื่อมต่ออัตโนมัติ
-    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx1_gM8RAgXC4Xkr0KOWdweK_1GMB3MuzJ4UOM0plTvDvc4E9i6Y9IKgw3aIInkfXhO2Q/exec';
+    const DEFAULT_GAS_API_URL = '';
     const IS_GAS_IFRAME = Boolean(window.google && google.script && google.script.run);
     const STAFF_PIN = '2570';
 
@@ -1949,7 +1949,7 @@
       const hasCopd = combined.includes('COPD') || combined.includes('ปอดอุดกั้น') || combined.includes('J44');
       const hasSmoke = combined.includes('สูบบุหรี่') || combined.includes('SMOKE') || combined.includes('บุหรี่');
 
-      const dmHigh = hasDm && (!isNaN(a1c) ? a1c > 7.0 : !isElder60);
+      const dmHigh = hasDm && !isElder60 && !isNaN(a1c) && a1c > 7.0;
       const ckd = hasCkd;
       const elderCopd = isElder60 && hasCopd;
       const elderDm = isElder60 && hasDm;
