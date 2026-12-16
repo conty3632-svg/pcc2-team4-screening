@@ -483,6 +483,7 @@
             <button id="doc-btn-xray" onclick="setDocMode('xray')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-white shadow-sm cursor-pointer">🫁 แบบฟอร์มส่ง X-ray ปอด (TB)</button>
             <button id="doc-btn-hep" onclick="setDocMode('hep')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🩸 แบบคัดกรองไวรัสตับ B-C</button>
             <button id="doc-btn-roster" onclick="setDocMode('roster')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📋 ใบรายชื่อแจก อสม. (แนวนอน)</button>
+            <button onclick="pullOsmForXrayPrint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">🤝 ดึงรายชื่อ อสม. ในชุมชน (พิมพ์ใบ X-ray ทันที)</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1429,6 +1430,7 @@
     let currentDocMode = 'xray';
     let currentReportMode = 'appt_list';
     let printFilteredRows = [];
+    let osmXrayVirtualRows = [];
     let osmLimit = 40;
     let printSelLimit = 80;
     let staffLimit = 40;
@@ -2642,9 +2644,59 @@
 
     function getTargetPrintRows() {
       if (selectedRowNums.size > 0) {
-        return allRows.filter(r => selectedRowNums.has(r[I.ROW]));
+        const map = new Map();
+        allRows.forEach(r => { if (selectedRowNums.has(r[I.ROW])) map.set(r[I.ROW], r); });
+        osmXrayVirtualRows.forEach(r => { if (selectedRowNums.has(r[I.ROW])) map.set(r[I.ROW], r); });
+        return Array.from(map.values());
       }
       return currentDocMode === 'roster' ? printFilteredRows : [];
+    }
+
+    async function pullOsmForXrayPrint() {
+      const comm = document.getElementById('printCommunity').value || 'ALL';
+      if (isBackendConnected()) {
+        try {
+          showGasLoading('กำลังดึงรายชื่อ อสม. และข้อมูลจากแท็บ "ข้อมูล อสม.15/12/69"...', 'จับคู่ CID, วันเกิด และที่อยู่', 40);
+          const res = await gasCall('getOsmXrayRoster', getAuthPayload());
+          hideGasLoading();
+          if (!res || !res.success) {
+            showToast('⚠️ ' + ((res && res.message) || 'ดึงข้อมูล อสม. ไม่สำเร็จ'));
+            return;
+          }
+          osmXrayVirtualRows = Array.isArray(res.rows) ? res.rows : [];
+        } catch (err) {
+          hideGasLoading();
+          showToast('⚠️ ดึงข้อมูล อสม. ไม่สำเร็จ: ' + err.message);
+          return;
+        }
+      } else {
+        osmXrayVirtualRows = [];
+        let seq = 900001;
+        TEN_COMMUNITIES.forEach(c => {
+          (OSM_BY_COMMUNITY[c] || []).forEach(o => {
+            osmXrayVirtualRows.push([
+              seq++, 'เฉพาะ X-ray ปอด (TB)', c, '-', '-', '-', o.name, '-', o.phone || '-', '-',
+              'มีสิทธิ', 'อสม.', '-', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ',
+              o.name, 'ในเขตพื้นที่รับผิดชอบ', '', 'ยังไม่แจ้ง', 'ยังไม่มา', '', 'รอผล/ยังไม่ตรวจ',
+              'ไม่มีสิทธิ/ไม่เกี่ยวข้อง', '', 'ไม่ได้ตรวจ/ไม่มีสิทธิ', 'ไม่ได้ตรวจ/ไม่มีสิทธิ',
+              'ไม่เกี่ยวข้อง', '[อสม. ทีม 4]', 'ตัวอย่าง', 'บัตรทอง (UC)'
+            ]);
+          });
+        });
+      }
+
+      const targetOsm = comm === 'ALL' ? osmXrayVirtualRows : osmXrayVirtualRows.filter(r => r[I.COMM] === comm);
+      if (!targetOsm.length) {
+        showToast('⚠️ ไม่พบรายชื่อ อสม. ในชุมชนที่เลือก');
+        return;
+      }
+
+      selectedRowNums = new Set(targetOsm.map(r => r[I.ROW]));
+      setDocMode('xray');
+      renderPrintSelectorTable(false);
+      refreshActivePreview();
+      const label = comm === 'ALL' ? `ทุกชุมชน (${targetOsm.length} คน)` : `ชุมชน${comm} (${targetOsm.length} คน)`;
+      showToast(`🤝 ดึงรายชื่อ อสม. ${label} พร้อมพิมพ์ใบส่ง X-ray ปอดแล้ว!`);
     }
 
     function refreshActivePreview() {
@@ -2781,6 +2833,7 @@
       const isDMHigh = risk.includes('DM') && (!isNaN(a1c) ? a1c >= 7.0 : true);
       const isCKD = risk.includes('CKD');
       const isElderComorbid = m.ageNum >= 60 && (risk.includes('COPD') || risk.includes('DM'));
+      const isOsmRisk = risk.includes('อสม') || String(r[I.NOTE] || '').includes('อสม');
 
       return `
         <div class="a4-sheet">
@@ -2813,7 +2866,7 @@
                   ${renderBigChk(false)} 7. สารเสพติด/สุราเรื้อรัง<br>
                   ${renderBigChk(false)} 8. บุคลากรทางการแพทย์ฯ &nbsp;
                   ${renderBigChk(false)} 9. ผู้ป่วยติดเตียง &nbsp;
-                  ${renderBigChk(false)} 10. ผู้เคยป่วยเป็นวัณโรค &nbsp;
+                  ${renderBigChk(isOsmRisk)} 10. อสม. / ผู้เคยป่วยวัณโรค &nbsp;
                   ${renderBigChk(false)} อื่นๆ ......................
                 </td>
               </tr>
