@@ -2980,7 +2980,13 @@
       const m = parsePatientMeta(r);
       const unitName = document.getElementById('printUnitName').value || 'ศูนย์สุขภาพเมือง พิษณุโลก (PCC 2 ทีม 4)';
       const staffSelected = document.getElementById('printStaffSelect').value;
-      const risk = r[I.TB_RISK] && r[I.TB_RISK] !== '-' ? r[I.TB_RISK] : '';
+      const rawRisk = String(r[I.TB_RISK] || '').trim();
+      const risk = (rawRisk && rawRisk !== '-' && !/^\d+$/.test(rawRisk) && !rawRisk.includes('อสม') && !rawRisk.includes('กลุ่มเสี่ยง X-ray')) ? rawRisk : '';
+      const baseAddr = (r[I.ADDR] && r[I.ADDR] !== '-') ? String(r[I.ADDR]).trim() : '';
+      const roadPart = (r[I.ROAD] && r[I.ROAD] !== '-' && !baseAddr.includes(r[I.ROAD])) ? ` ถ.${String(r[I.ROAD]).trim()}` : '';
+      const commPart = (r[I.COMM] && r[I.COMM] !== 'ยังไม่ระบุชุมชน (TB)' && !baseAddr.includes(r[I.COMM])) ? ` ชุมชน${String(r[I.COMM]).trim()}` : '';
+      const fullHepAddr = (baseAddr + roadPart + commPart).trim();
+      const phoneHep = (r[I.PHONE] && r[I.PHONE] !== '-') ? r[I.PHONE] : '';
 
       return `
         <div class="a4-sheet a4-sheet-hep">
@@ -3001,8 +3007,8 @@
                 &nbsp;&nbsp;เลขประจำตัวประชาชน <span class="dotted-line" style="min-width:160px;">${esc(r[I.CID])}</span>
               </div>
               <div>
-                ที่อยู่ <span class="dotted-line" style="min-width:295px;">${esc(r[I.ADDR])}</span>
-                &nbsp;&nbsp;เบอร์โทรศัพท์ <span class="dotted-line" style="min-width:115px;">${esc(r[I.PHONE])}</span>
+                ที่อยู่ <span class="dotted-line" style="min-width:295px;">${esc(fullHepAddr)}</span>
+                &nbsp;&nbsp;เบอร์โทรศัพท์ <span class="dotted-line" style="min-width:115px;">${esc(phoneHep)}</span>
               </div>
               <div>
                 เพศ &nbsp;&nbsp; ${renderBigChk(m.isMale)} 1. ชาย &nbsp;&nbsp;&nbsp; ${renderBigChk(m.isFemale)} 2. หญิง &nbsp;&nbsp;&nbsp; ${renderBigChk(false)} 3. เพศทางเลือก (ระบุ) ......................................
