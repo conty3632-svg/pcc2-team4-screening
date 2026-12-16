@@ -2740,12 +2740,12 @@
         if (y < 2200) y += 543;
         return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${y}`;
       }
-
-      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+      m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})$/);
       if (m) {
         const p1 = parseInt(m[1], 10);
         const p2 = parseInt(m[2], 10);
         let y = parseInt(m[3], 10);
+        if (y < 100) y += 2500;
         const isCE = y < 2200;
         if (isCE) y += 543;
         let dd = p1, mm = p2;
@@ -2983,8 +2983,14 @@
       const rawRisk = String(r[I.TB_RISK] || '').trim();
       const risk = (rawRisk && rawRisk !== '-' && !/^\d+$/.test(rawRisk) && !rawRisk.includes('อสม') && !rawRisk.includes('กลุ่มเสี่ยง X-ray')) ? rawRisk : '';
       const baseAddr = (r[I.ADDR] && r[I.ADDR] !== '-') ? String(r[I.ADDR]).trim() : '';
-      const roadPart = (r[I.ROAD] && r[I.ROAD] !== '-' && !baseAddr.includes(r[I.ROAD])) ? ` ถ.${String(r[I.ROAD]).trim()}` : '';
-      const commPart = (r[I.COMM] && r[I.COMM] !== 'ยังไม่ระบุชุมชน (TB)' && !baseAddr.includes(r[I.COMM])) ? ` ชุมชน${String(r[I.COMM]).trim()}` : '';
+      const normAddr = baseAddr.replace(/นารถ/g, 'นาถ');
+      const roadClean = (r[I.ROAD] && r[I.ROAD] !== '-') ? String(r[I.ROAD]).trim() : '';
+      const normRoad = roadClean.replace(/นารถ/g, 'นาถ');
+      const hasRoadAlready = !roadClean || normAddr.includes(normRoad) || normAddr.includes('ถ.') || normAddr.includes('ถนน');
+      const roadPart = !hasRoadAlready ? ` ถ.${roadClean}` : '';
+      const commClean = (r[I.COMM] && r[I.COMM] !== 'ยังไม่ระบุชุมชน (TB)') ? String(r[I.COMM]).trim() : '';
+      const normComm = commClean.replace(/นารถ/g, 'นาถ');
+      const commPart = (commClean && !normAddr.includes(normComm)) ? ` ชุมชน${commClean}` : '';
       const fullHepAddr = (baseAddr + roadPart + commPart).trim();
       const phoneHep = (r[I.PHONE] && r[I.PHONE] !== '-') ? r[I.PHONE] : '';
 
