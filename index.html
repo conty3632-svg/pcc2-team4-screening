@@ -2051,7 +2051,9 @@
     }
 
     function populateCommunityDropdowns() {
-      const commsWithAll = ['ALL', ...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'];
+      const hasUnassigned = allRows.some(r => r[I.COMM] === 'ยังไม่ระบุชุมชน (TB)');
+      const extraUnassigned = hasUnassigned ? ['ยังไม่ระบุชุมชน (TB)'] : [];
+      const commsWithAll = ['ALL', ...TEN_COMMUNITIES, ...extraUnassigned];
       const makeOpts = (arr, allLabel) => arr.map(c =>
         c === 'ALL'
           ? `<option value="ALL">${allLabel}</option>`
@@ -2059,16 +2061,16 @@
       ).join('');
 
       const sets = [
-        ['dashCommunity', commsWithAll, `ทุกพื้นที่ (${TEN_COMMUNITIES.length} ชุมชน + ยังไม่ระบุชุมชน TB)`],
+        ['dashCommunity', commsWithAll, `ทุกพื้นที่ (${TEN_COMMUNITIES.length} ชุมชนของทีม 4)`],
         ['osmCommunity', commsWithAll, 'ทุกชุมชนในเขตรับผิดชอบ'],
         ['printCommunity', commsWithAll, 'ทุกชุมชน (รวมทั้งทีม)'],
         ['reportCommunity', commsWithAll, 'ทุกชุมชน (รวมทั้งทีม 4)'],
         ['staffCommunity', commsWithAll, 'ทุกชุมชน'],
-        ['adminPatientCommFilter', commsWithAll, 'ทุกชุมชน + ยังไม่ระบุชุมชน TB'],
+        ['adminPatientCommFilter', commsWithAll, `ทุกชุมชน (${TEN_COMMUNITIES.length} ชุมชน)`],
         ['adminOsmCommFilter', ['ALL', ...TEN_COMMUNITIES], 'ทุกชุมชน'],
-        ['osmEditComm', [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'], ''],
-        ['stEditComm', [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'], ''],
-        ['admPatComm', [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'], ''],
+        ['osmEditComm', [...TEN_COMMUNITIES, ...extraUnassigned], ''],
+        ['stEditComm', [...TEN_COMMUNITIES, ...extraUnassigned], ''],
+        ['admPatComm', [...TEN_COMMUNITIES, ...extraUnassigned], ''],
         ['admOsmComm', TEN_COMMUNITIES, '']
       ];
 
@@ -3817,7 +3819,8 @@
       });
 
       const shown = filtered.slice(0, adminPatLimit);
-      const commOpts = [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'];
+      const hasUnassigned = allRows.some(r => r[I.COMM] === 'ยังไม่ระบุชุมชน (TB)');
+      const commOpts = hasUnassigned ? [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'] : [...TEN_COMMUNITIES];
       const tbody = document.getElementById('adminPatientsBody');
       if (tbody) {
         tbody.innerHTML = shown.map(r => {
