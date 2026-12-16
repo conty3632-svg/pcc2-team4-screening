@@ -483,7 +483,7 @@
             <button id="doc-btn-xray" onclick="setDocMode('xray')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-white shadow-sm cursor-pointer">🫁 แบบฟอร์มส่ง X-ray ปอด (TB)</button>
             <button id="doc-btn-hep" onclick="setDocMode('hep')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🩸 แบบคัดกรองไวรัสตับ B-C</button>
             <button id="doc-btn-roster" onclick="setDocMode('roster')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📋 ใบรายชื่อแจก อสม. (แนวนอน)</button>
-            <button onclick="pullOsmForXrayPrint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">🤝 ดึงรายชื่อ อสม. ในชุมชน (พิมพ์ใบ X-ray ทันที)</button>
+            <button onclick="pullOsmForXrayPrint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">🤝 ดึงรายชื่อ อสม. ทั้งชุมชน (พิมพ์ใบ X-ray ทันที)</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -493,12 +493,13 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">กรองกลุ่มสิทธิ</label>
-              <select id="printType" onchange="renderPrintSelectorTable(true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
+              <select id="printType" onchange="onPrintTypeChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50">
                 <option value="ALL">ทั้งหมดในชุมชน (TB + ตับ B-C)</option>
                 <option value="HAS_TB">ผู้มีสิทธิ X-ray ปอด (TB) ทั้งหมด</option>
                 <option value="HAS_HEP">ผู้มีสิทธิ ไวรัสตับ B-C ทั้งหมด</option>
                 <option value="ทั้ง X-ray ปอด + ตับ B-C">★ ผู้ได้ทั้ง 2 สิทธิ (TB + ตับ B-C)</option>
                 <option value="HEPB_SUCCESS">เฉพาะกลุ่มตับ B (Success)</option>
+                <option value="OSM_ONLY">🤝 เฉพาะ อสม. ในชุมชน (เลือกติ๊กรายคนได้)</option>
               </select>
             </div>
             <div>
@@ -2553,13 +2554,53 @@
     }
 
     // ==================== 3. พิมพ์ใบรายชื่อ & แบบฟอร์ม A4 ====================
+    async function ensureOsmVirtualRowsLoaded() {
+      if (osmXrayVirtualRows.length > 0) return;
+      if (isBackendConnected()) {
+        try {
+          showGasLoading('กำลังโหลดรายชื่อและข้อมูล อสม. จากแท็บ "ข้อมูล อสม.15/12/69"...', 'เตรียมรายชื่อสำหรับพิมพ์แบบคัดกรอง', 45);
+          const res = await gasCall('getOsmXrayRoster', getAuthPayload());
+          hideGasLoading();
+          if (res && res.success && Array.isArray(res.rows)) {
+            osmXrayVirtualRows = res.rows;
+          }
+        } catch (err) {
+          hideGasLoading();
+          showToast('⚠️ โหลดข้อมูล อสม. ไม่สำเร็จ: ' + err.message);
+        }
+      } else {
+        let seq = 900001;
+        TEN_COMMUNITIES.forEach(c => {
+          (OSM_BY_COMMUNITY[c] || []).forEach(o => {
+            osmXrayVirtualRows.push([
+              seq++, 'เฉพาะ X-ray ปอด (TB)', c, '-', '-', '-', o.name, '-', o.phone || '-', '-',
+              'มีสิทธิ', 'อสม.', '-', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ',
+              o.name, 'ในเขตพื้นที่รับผิดชอบ', '', 'ยังไม่แจ้ง', 'ยังไม่มา', '', 'รอผล/ยังไม่ตรวจ',
+              'ไม่มีสิทธิ/ไม่เกี่ยวข้อง', '', 'ไม่ได้ตรวจ/ไม่มีสิทธิ', 'ไม่ได้ตรวจ/ไม่มีสิทธิ',
+              'ไม่เกี่ยวข้อง', '[อสม. ทีม 4]', 'ตัวอย่าง', 'บัตรทอง (UC)'
+            ]);
+          });
+        });
+      }
+    }
+
+    async function onPrintTypeChange() {
+      const type = document.getElementById('printType').value;
+      if (type === 'OSM_ONLY') {
+        await ensureOsmVirtualRowsLoaded();
+      }
+      renderPrintSelectorTable(true);
+    }
+
     function renderPrintSelectorTable(resetLimit) {
       if (resetLimit !== false) printSelLimit = 80;
       const comm = document.getElementById('printCommunity').value;
       const type = document.getElementById('printType').value;
       const q = (document.getElementById('printQuickSearch').value || '').trim().toLowerCase();
 
-      printFilteredRows = allRows.filter(r => {
+      const sourcePool = type === 'OSM_ONLY' ? osmXrayVirtualRows : allRows;
+
+      printFilteredRows = sourcePool.filter(r => {
         if (comm !== 'ALL' && r[I.COMM] !== comm) return false;
         if (type === 'ทั้ง X-ray ปอด + ตับ B-C' && r[I.TYPE] !== type) return false;
         if (type === 'HAS_TB' && !hasTB(r)) return false;
@@ -2654,36 +2695,7 @@
 
     async function pullOsmForXrayPrint() {
       const comm = document.getElementById('printCommunity').value || 'ALL';
-      if (isBackendConnected()) {
-        try {
-          showGasLoading('กำลังดึงรายชื่อ อสม. และข้อมูลจากแท็บ "ข้อมูล อสม.15/12/69"...', 'จับคู่ CID, วันเกิด และที่อยู่', 40);
-          const res = await gasCall('getOsmXrayRoster', getAuthPayload());
-          hideGasLoading();
-          if (!res || !res.success) {
-            showToast('⚠️ ' + ((res && res.message) || 'ดึงข้อมูล อสม. ไม่สำเร็จ'));
-            return;
-          }
-          osmXrayVirtualRows = Array.isArray(res.rows) ? res.rows : [];
-        } catch (err) {
-          hideGasLoading();
-          showToast('⚠️ ดึงข้อมูล อสม. ไม่สำเร็จ: ' + err.message);
-          return;
-        }
-      } else {
-        osmXrayVirtualRows = [];
-        let seq = 900001;
-        TEN_COMMUNITIES.forEach(c => {
-          (OSM_BY_COMMUNITY[c] || []).forEach(o => {
-            osmXrayVirtualRows.push([
-              seq++, 'เฉพาะ X-ray ปอด (TB)', c, '-', '-', '-', o.name, '-', o.phone || '-', '-',
-              'มีสิทธิ', 'อสม.', '-', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ', 'ไม่มีสิทธิ',
-              o.name, 'ในเขตพื้นที่รับผิดชอบ', '', 'ยังไม่แจ้ง', 'ยังไม่มา', '', 'รอผล/ยังไม่ตรวจ',
-              'ไม่มีสิทธิ/ไม่เกี่ยวข้อง', '', 'ไม่ได้ตรวจ/ไม่มีสิทธิ', 'ไม่ได้ตรวจ/ไม่มีสิทธิ',
-              'ไม่เกี่ยวข้อง', '[อสม. ทีม 4]', 'ตัวอย่าง', 'บัตรทอง (UC)'
-            ]);
-          });
-        });
-      }
+      await ensureOsmVirtualRowsLoaded();
 
       const targetOsm = comm === 'ALL' ? osmXrayVirtualRows : osmXrayVirtualRows.filter(r => r[I.COMM] === comm);
       if (!targetOsm.length) {
@@ -2691,6 +2703,7 @@
         return;
       }
 
+      document.getElementById('printType').value = 'OSM_ONLY';
       selectedRowNums = new Set(targetOsm.map(r => r[I.ROW]));
       setDocMode('xray');
       renderPrintSelectorTable(false);
@@ -2828,12 +2841,17 @@
       const m = parsePatientMeta(r);
       const rf = parseRightsFlags(r[I.RIGHTS]);
       const unitName = document.getElementById('printUnitName').value || 'ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4';
-      const risk = r[I.TB_RISK] || '';
+      const rawRisk = String(r[I.TB_RISK] || '').trim();
+      const isOsmRisk = rawRisk.includes('อสม') || String(r[I.NOTE] || '').includes('อสม');
+      // กรองไม่ให้เลขลำดับเพียวๆ หรือคำว่า "อสม." / "กลุ่มเสี่ยง X-ray ปี 69" ไปโผล่ในช่องโรคประจำตัว
+      const isActualDisease = rawRisk && rawRisk !== '-' && !/^\d+$/.test(rawRisk) && !rawRisk.includes('อสม') && !rawRisk.includes('กลุ่มเสี่ยง X-ray');
       const a1c = parseFloat(r[I.HBA1C]);
-      const isDMHigh = risk.includes('DM') && (!isNaN(a1c) ? a1c >= 7.0 : true);
-      const isCKD = risk.includes('CKD');
-      const isElderComorbid = m.ageNum >= 60 && (risk.includes('COPD') || risk.includes('DM'));
-      const isOsmRisk = risk.includes('อสม') || String(r[I.NOTE] || '').includes('อสม');
+      const isDMHigh = rawRisk.includes('DM') && (!isNaN(a1c) ? a1c >= 7.0 : true);
+      const isCKD = rawRisk.includes('CKD');
+      const isElderComorbid = m.ageNum >= 60 && (rawRisk.includes('COPD') || rawRisk.includes('DM'));
+      const hnShow = (r[I.HN] && r[I.HN] !== '-') ? r[I.HN] : '';
+      const phoneShow = (r[I.PHONE] && r[I.PHONE] !== '-') ? r[I.PHONE] : '';
+      const cidShow = (r[I.CID] && r[I.CID] !== '-') ? r[I.CID] : '';
 
       return `
         <div class="a4-sheet">
@@ -2866,8 +2884,8 @@
                   ${renderBigChk(false)} 7. สารเสพติด/สุราเรื้อรัง<br>
                   ${renderBigChk(false)} 8. บุคลากรทางการแพทย์ฯ &nbsp;
                   ${renderBigChk(false)} 9. ผู้ป่วยติดเตียง &nbsp;
-                  ${renderBigChk(isOsmRisk)} 10. อสม. / ผู้เคยป่วยวัณโรค &nbsp;
-                  ${renderBigChk(false)} อื่นๆ ......................
+                  ${renderBigChk(false)} 10. ผู้เคยป่วยวัณโรค &nbsp;
+                  ${renderBigChk(isOsmRisk)} 11. อื่นๆ <span class="dotted-line" style="min-width:110px;">${isOsmRisk ? 'อสม.ทีม 4' : ''}</span>
                 </td>
               </tr>
             </tbody>
@@ -2876,12 +2894,17 @@
           <table style="margin-bottom:6px; font-size:14px;">
             <tbody>
               <tr>
-                <td colspan="2" style="background:#f8fafc; line-height:1.55; padding:5px 8px;">
+                <td colspan="2" style="background:#f8fafc; line-height:1.65; padding:6px 8px;">
                   <div style="font-weight:bold; font-size:15px; margin-bottom:2px;">กลุ่มงานรังสีวิทยา โรงพยาบาลพุทธชินราช พิษณุโลก</div>
                   <div>
-                    <b>เลขบัตรประชาชน</b> <span class="dotted-line" style="min-width:140px;">${esc(r[I.CID])}</span>
-                    &nbsp;&nbsp;<b>วัน/เดือน/ปี เกิด</b> <span class="dotted-line" style="min-width:100px;">${esc(m.dobStr || '..................')}</span>
-                    &nbsp;&nbsp;<b>เบอร์โทร.</b> <span class="dotted-line" style="min-width:110px;">${esc(r[I.PHONE])}</span>
+                    <b>ชื่อ - นามสกุล</b> <span class="dotted-line" style="min-width:225px;">${esc(r[I.NAME])}</span>
+                    &nbsp;&nbsp;<b>อายุ</b> <span class="dotted-line" style="min-width:45px; text-align:center;">${m.ageNum || '....'}</span> ปี
+                    &nbsp;&nbsp;<b>HN</b> <span class="dotted-line" style="min-width:85px;">${esc(hnShow)}</span>
+                  </div>
+                  <div>
+                    <b>เลขบัตรประชาชน</b> <span class="dotted-line" style="min-width:140px;">${esc(cidShow)}</span>
+                    &nbsp;&nbsp;<b>วัน/เดือน/ปี เกิด</b> <span class="dotted-line" style="min-width:105px;">${esc(m.dobStr || '')}</span>
+                    &nbsp;&nbsp;<b>เบอร์โทร.</b> <span class="dotted-line" style="min-width:105px;">${esc(phoneShow)}</span>
                   </div>
                   <div style="font-size:13px; line-height:1.65; margin:2px 0;">
                     <b>สิทธิการรักษา:</b>
@@ -2891,7 +2914,7 @@
                   </div>
                   <div>
                     <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:60px;">${esc(m.houseNo)}</span>
-                    &nbsp;ถนน <span class="dotted-line" style="min-width:110px;">${esc(r[I.ROAD])}</span>
+                    &nbsp;ถนน <span class="dotted-line" style="min-width:110px;">${esc(r[I.ROAD] && r[I.ROAD] !== '-' ? r[I.ROAD] : '')}</span>
                     &nbsp;ชุมชน <span class="dotted-line" style="min-width:125px;">${esc(r[I.COMM])}</span>
                     &nbsp;<b>อาชีพ</b> <span class="dotted-line" style="min-width:75px;"></span>
                   </div>
@@ -2903,19 +2926,19 @@
           <table style="margin-bottom:6px; font-size:13.5px;">
             <thead>
               <tr style="background:#f1f5f9;">
-                <th style="width:36%; text-align:center; padding:3px 6px;">ท่านเคยมีอาการต่อไปนี้หรือไม่</th>
-                <th style="width:64%; text-align:center; padding:3px 6px;">โปรดระบุรายละเอียด (โรค, อาการ, ระยะเวลาที่เป็น, รักษาต่อเนื่องหรือไม่)</th>
+                <th style="width:36%; text-align:center; padding:4px 6px;">ท่านเคยมีอาการต่อไปนี้หรือไม่</th>
+                <th style="width:64%; text-align:center; padding:4px 6px;">โปรดระบุรายละเอียด (โรค, อาการ, ระยะเวลาที่เป็น, รักษาต่อเนื่องหรือไม่)</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td style="padding:3px 6px;">1. ไอเรื้อรัง &gt; 1 เดือน</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
-              <tr><td style="padding:3px 6px;">2. สูบบุหรี่หรือสัมผัสควัน</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังสูบ/สัมผัส ...............................</td></tr>
-              <tr><td style="padding:3px 6px;">3. ประวัติวัณโรคปอด</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
-              <tr><td style="padding:3px 6px;">4. ประวัติโรคปอดอื่นๆ</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
-              <tr><td style="padding:3px 6px;">5. คนในบ้าน/ใกล้ชิดเป็นวัณโรค</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
-              <tr><td style="padding:3px 6px;">6. ประวัติโรคประจำตัว</td><td style="padding:3px 6px;">${risk && risk !== '-' ? renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(true) + ' มี ระบุ <b>' + esc(risk) + '</b>' : renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(false) + ' มี ระบุ ............................................................'}</td></tr>
-              <tr><td style="padding:3px 6px;">7. ประวัติโรคมะเร็ง</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
-              <tr><td style="padding:3px 6px;">8. โรคร้ายแรง/มะเร็งในครอบครัว</td><td style="padding:3px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
+              <tr><td style="padding:4px 6px;">1. ไอเรื้อรัง &gt; 1 เดือน</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
+              <tr><td style="padding:4px 6px;">2. สูบบุหรี่หรือสัมผัสควัน</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังสูบ/สัมผัส ...............................</td></tr>
+              <tr><td style="padding:4px 6px;">3. ประวัติวัณโรคปอด</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
+              <tr><td style="padding:4px 6px;">4. ประวัติโรคปอดอื่นๆ</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
+              <tr><td style="padding:4px 6px;">5. คนในบ้าน/ใกล้ชิดเป็นวัณโรค</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
+              <tr><td style="padding:4px 6px;">6. ประวัติโรคประจำตัว</td><td style="padding:4px 6px;">${isActualDisease ? renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(true) + ' มี ระบุ <b>' + esc(rawRisk) + '</b>' : renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(false) + ' มี ระบุ ............................................................'}</td></tr>
+              <tr><td style="padding:4px 6px;">7. ประวัติโรคมะเร็ง</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
+              <tr><td style="padding:4px 6px;">8. โรคร้ายแรง/มะเร็งในครอบครัว</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
             </tbody>
           </table>
 
@@ -2929,20 +2952,20 @@
             </thead>
             <tbody>
               <tr>
-                <td style="line-height:1.6;">
+                <td style="line-height:1.65;">
                   ${renderBigChk(false)} ตรวจสุขภาพประจำปี<br>
                   ${renderBigChk(true)} ตรวจคัดกรองวัณโรค<br>
                   ${renderBigChk(false)} ตรวจสุขภาพไปต่างประเทศ<br>
                   ${renderBigChk(false)} สมัครเรียน / สมัครงาน<br>
                   ${renderBigChk(false)} อื่นๆ ระบุ ..................
                 </td>
-                <td style="line-height:1.6;">
+                <td style="line-height:1.65;">
                   ${renderBigChk(false)} ปกติ<br>
                   ${renderBigChk(false)} ผิดปกติ ต้องพบแพทย์เร่งด่วน<br>
                   ${renderBigChk(false)} ผิดปกติ ต้องพบแพทย์<br>
                   ${renderBigChk(false)} ผิดปกติ ไม่เร่งด่วน
                 </td>
-                <td style="line-height:1.6;">
+                <td style="line-height:1.65;">
                   ${renderBigChk(false)} Active TB<br>
                   ${renderBigChk(false)} Uncertained activity TB<br>
                   ${renderBigChk(false)} Inactive/Stable/Old TB
