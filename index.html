@@ -218,6 +218,10 @@
       }
       .roster-table, .report-table { width: 100%; border-collapse: collapse; font-size: 12.5pt !important; color: #000000 !important; }
       .roster-table th, .roster-table td, .report-table th, .report-table td { border: 1.5px solid #000000 !important; padding: 5px 6px !important; }
+      .roster-table.compact-roster { font-size: 10.5pt !important; line-height: 1.25 !important; }
+      .roster-table.compact-roster th { padding: 3px 4px !important; font-size: 10.5pt !important; }
+      .roster-table.compact-roster td { padding: 2px 4px !important; }
+      .roster-table.compact-roster .chk-box { width: 11px !important; height: 11px !important; font-size: 9px !important; margin-right: 2px !important; }
       .roster-table thead, .report-table thead { display: table-header-group; background-color: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .roster-table tr, .report-table tr { page-break-inside: avoid; }
     }
@@ -225,7 +229,7 @@
 </head>
 <body class="min-h-screen pb-14">
 
-  <!-- หน้าต่างโหลดดิ้งเมื่อเชื่อมต่อ Google Sheets (วางไว้นอก #appShell เพื่อให้แสดงบนหน้า Login ได้ด้วย) -->
+  <!-- หน้าต่างโหลดดิ้งเมื่อเชื่อมต่อ Google Sheets -->
   <div id="gasLoadingOverlay" class="no-print fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[70] p-4">
     <div class="bg-white rounded-2xl px-6 py-5 shadow-2xl text-center space-y-3 max-w-sm w-full">
       <div class="w-10 h-10 border-4 border-teal-100 border-t-teal-700 rounded-full animate-spin mx-auto"></div>
@@ -237,7 +241,7 @@
     </div>
   </div>
 
-  <!-- ==================== หน้าเข้าสู่ระบบกลาง (Login ทั้งโหมดผู้ใช้งาน และ โหมดแอดมิน) ==================== -->
+  <!-- ==================== หน้าเข้าสู่ระบบกลาง ==================== -->
   <div id="authGate" class="no-print min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-800 via-cyan-800 to-indigo-900">
     <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-white/40">
       <div class="bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-700 p-6 text-white text-center">
@@ -297,15 +301,13 @@
     </div>
   </div>
 
-  <!-- ==================== ตัวแอปหลัก (แสดงเมื่อ Login ผ่านแล้ว) ==================== -->
+  <!-- ==================== ตัวแอปหลัก ==================== -->
   <div id="appShell" class="hidden">
 
-    <!-- แถบแจ้งเตือนโหมดตัวอย่าง (แสดงเฉพาะเมื่อยังไม่ได้ใส่ลิงก์ API) -->
     <div id="demoBanner" class="no-print hidden bg-amber-100 border-b border-amber-300 text-amber-950 text-xs px-4 py-1.5 text-center font-semibold">
       💡 โหมดตัวอย่างจำลองข้อมูล (ยังไม่ได้เชื่อมต่อลิงก์ Web App API) • กด "⚙️ ตั้งค่าลิงก์เชื่อมต่อฐานข้อมูล" ในหน้าเข้าสู่ระบบเพื่อเชื่อม Google Sheets จริง
     </div>
 
-    <!-- แถบแจ้งข้อผิดพลาดหน้าเว็บ (แสดงเฉพาะกรณีเกิด error) -->
     <div id="appErrorBanner" class="no-print hidden bg-rose-600 text-white text-xs px-4 py-2 text-center font-bold"></div>
 
     <!-- Header -->
@@ -342,7 +344,7 @@
           <button onclick="switchTab('dash')" id="btn-tab-dash" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">📊 แดชบอร์ดผู้บริหาร</button>
           <button onclick="switchTab('osm')" id="btn-tab-osm" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📱 อสม. เช็กชื่อลงพื้นที่</button>
           <button onclick="switchTab('print')" id="btn-tab-print" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🖨️ พิมพ์ใบรายชื่อ & แบบฟอร์ม A4</button>
-          <button onclick="switchTab('reports')" id="btn-tab-reports" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📑 รายงาน 6 แบบ (พิมพ์/ส่งออก)</button>
+          <button onclick="switchTab('reports')" id="btn-tab-reports" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">📑 รายงาน 7 แบบ (พิมพ์/ส่งออก)</button>
           <button onclick="switchTab('staff')" id="btn-tab-staff" class="tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">🩺 เจ้าหน้าที่บันทึกผลตรวจ</button>
           <button onclick="switchTab('admin')" id="btn-tab-admin" class="tab-btn hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-slate-100 cursor-pointer">⚙️ แอดมินหลังบ้าน</button>
         </div>
@@ -554,12 +556,12 @@
         <div id="printPreviewArea" class="print-wrapper overflow-x-auto pb-6"></div>
       </section>
 
-      <!-- ==================== 3.5 ศูนย์พิมพ์รายงาน 6 แบบ (พิมพ์ / Word / CSV) ==================== -->
+      <!-- ==================== 3.5 ศูนย์พิมพ์รายงาน 7 แบบ (พิมพ์ / Word / CSV) ==================== -->
       <section id="tab-reports" class="hidden space-y-4">
         <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h2 class="font-heading font-bold text-slate-800 text-base">📑 ศูนย์พิมพ์รายงานการดำเนินงานคัดกรอง (6 รูปแบบมาตรฐาน)</h2>
+              <h2 class="font-heading font-bold text-slate-800 text-base">📑 ศูนย์พิมพ์รายงานการดำเนินงานคัดกรอง (7 รูปแบบมาตรฐาน)</h2>
               <p class="text-xs text-slate-500 mt-0.5">เลือกประเภทรายงานที่ต้องการด้านล่าง ตรวจสอบตัวอย่างตาราง และกดสั่งพิมพ์ A4 / โหลด Word / ส่งออก CSV ได้ทันที</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -569,7 +571,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <button id="rep-btn-appt_list" onclick="setReportMode('appt_list')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-teal-700 text-white border-teal-700 shadow-sm">
               1. รายชื่อผู้ป่วยที่มาตามนัด
             </button>
@@ -588,12 +590,21 @@
             <button id="rep-btn-tb_risk_5" onclick="setReportMode('tb_risk_5')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100">
               6. สรุปกลุ่มเสี่ยง X-ray 10 กลุ่ม (แบบอำเภอ)
             </button>
+            <button id="rep-btn-hep_registry" onclick="setReportMode('hep_registry')" class="px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100 sm:col-span-2">
+              7. ทะเบียนผู้เคยตรวจไวรัสตับ B-C แล้ว (แจก อสม. / เลือกดูแยกตามปีงบฯ ได้)
+            </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">กรองพื้นที่ / ชุมชน</label>
               <select id="reportCommunity" onchange="renderReportPreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 font-semibold"></select>
+            </div>
+            <div id="reportYearFilterWrap" class="hidden">
+              <label class="block text-xs font-semibold text-emerald-700 mb-1">เลือกปีงบประมาณ (ทะเบียนตับ B-C)</label>
+              <select id="reportYearFilter" onchange="renderReportPreview()" class="w-full border border-emerald-300 rounded-xl px-3 py-2 text-sm bg-emerald-50/70 font-semibold text-emerald-950">
+                <option value="ALL">ทุกปีงบประมาณ (สะสมทั้งหมด)</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">ผู้จัดทำรายงาน (ลงท้ายกระดาษ)</label>
@@ -609,7 +620,7 @@
         <div id="reportPreviewArea" class="print-wrapper overflow-x-auto pb-6"></div>
       </section>
 
-      <!-- ==================== 4. เจ้าหน้าที่บันทึกผลตรวจ (เข้าถึงตามสิทธิ์ Login) ==================== -->
+      <!-- ==================== 4. เจ้าหน้าที่บันทึกผลตรวจ ==================== -->
       <section id="tab-staff" class="hidden space-y-4">
         <div id="staffAccessDenied" class="hidden max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-rose-200 text-center space-y-3 mt-6">
           <div class="text-4xl">🚫</div>
@@ -666,7 +677,7 @@
         </div>
       </section>
 
-      <!-- ==================== 5. แอดมินหลังบ้าน (เข้าถึงเฉพาะสิทธิ์ Admin) ==================== -->
+      <!-- ==================== 5. แอดมินหลังบ้าน ==================== -->
       <section id="tab-admin" class="hidden space-y-4">
         <div id="adminAccessDenied" class="hidden max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-rose-200 text-center space-y-3 mt-6">
           <div class="text-4xl">🚫</div>
@@ -774,7 +785,7 @@
             </div>
           </div>
 
-          <!-- 5.4 จัดการบัญชีผู้ใช้ (Username / Password แยกโหมดผู้ใช้งาน / เจ้าหน้าที่ / แอดมิน) -->
+          <!-- 5.4 จัดการบัญชีผู้ใช้ -->
           <div id="admin-panel-accounts" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -801,9 +812,8 @@
             </div>
           </div>
 
-          <!-- 5.5 ปีงบประมาณ, นำเข้า/ส่งออกข้อมูล & ขึ้นรอบปีใหม่ (ตัดสิทธิ ตับ B/C 1 ครั้งตลอดชีวิต) -->
+          <!-- 5.5 ปีงบประมาณ, นำเข้า/ส่งออกข้อมูล & ขึ้นรอบปีใหม่ -->
           <div id="admin-panel-fiscal" class="hidden space-y-4">
-            <!-- กล่องซิงค์ฐานข้อมูลอัตโนมัติ 10 ชุมชน + ปี 69 -->
             <div class="bg-gradient-to-r from-teal-50 to-emerald-50 p-4 rounded-2xl shadow-sm border border-teal-300 space-y-3">
               <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
@@ -1110,7 +1120,15 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">สิทธิการรักษา</label>
-              <input id="admPatRights" type="text" value="บัตรทอง (UC)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              <select id="admPatRightsMain" onchange="onAdmPatRightsChange()" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 bg-white text-xs font-semibold">
+                <option value="บัตรทอง (UC)">1. บัตรทอง (UC)</option>
+                <option value="เบิกได้ - กรมบัญชีกลาง">2. เบิกได้ (กรมบัญชีกลาง)</option>
+                <option value="เบิกได้ - ท้องถิ่น">2. เบิกได้ (ท้องถิ่น)</option>
+                <option value="เบิกได้ - รัฐวิสาหกิจ">2. เบิกได้ (รัฐวิสาหกิจ)</option>
+                <option value="ประกันสังคม">3. ประกันสังคม (ระบุ รพ.)</option>
+                <option value="อื่นๆ">อื่นๆ (ระบุเอง)</option>
+              </select>
+              <input id="admPatRightsDetail" type="text" placeholder="ระบุชื่อ รพ. / สิทธิ..." class="hidden mt-1.5 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-amber-50/40">
             </div>
           </div>
           <div>
@@ -1265,7 +1283,7 @@
     </div>
   </div>
 
-  <!-- ==================== Modal ยืนยันการลบ (แทน confirm()) ==================== -->
+  <!-- ==================== Modal ยืนยันการลบ ==================== -->
   <div id="confirmModal" class="no-print fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-3">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 text-center space-y-4">
       <div class="text-3xl">⚠️</div>
@@ -1402,6 +1420,8 @@
     let OSM_BY_COMMUNITY = {};
     let TEN_COMMUNITIES = [];
     let allRows = [];
+    let hepRegistryRows = [];
+    let hepRegistryLoaded = false;
     let currentUser = null;
     let loggedInAdmin = null;
     let activeStaffPin = '';
@@ -1685,7 +1705,7 @@
       }
     }
 
-    // ==================== ระบบ Login / Logout กลาง (แยกสิทธิ์อัตโนมัติตามบัญชีที่ล็อกอิน) ====================
+    // ==================== ระบบ Login / Logout กลาง ====================
     function toggleGatePassword() {
       const pIn = document.getElementById('gatePassword');
       if (!pIn) return;
@@ -1731,8 +1751,8 @@
             ADMIN_ACCOUNTS = res.accounts;
           }
           selectedRowNums = new Set();
+          hepRegistryLoaded = false;
 
-          // ดึงข้อมูลความเร็วสูง
           allRows = await loadAllPatientsFromGas(res.totalRows);
           hideGasLoading();
         } else {
@@ -1780,7 +1800,6 @@
       const badgeIcon = lvl === 'admin' ? '⚙️' : lvl === 'staff' ? '🩺' : '👤';
       document.getElementById('headerUserBadge').textContent = `${badgeIcon} ${currentUser.fullName} (${getLevelLabel(lvl)})`;
 
-      // แสดง/ซ่อนแท็บตามสิทธิ์
       const canStaff = (lvl === 'staff' || lvl === 'admin');
       const canAdmin = (lvl === 'admin');
       document.getElementById('btn-tab-staff').classList.toggle('hidden', !canStaff);
@@ -1801,6 +1820,7 @@
       currentUser = null;
       loggedInAdmin = null;
       activeStaffPin = '';
+      hepRegistryLoaded = false;
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('authGate').classList.remove('hidden');
       document.getElementById('gateUsername').value = '';
@@ -1817,6 +1837,9 @@
       OSM_BY_COMMUNITY = JSON.parse(JSON.stringify(INITIAL_OSM_BY_COMMUNITY));
       TEN_COMMUNITIES = Object.keys(OSM_BY_COMMUNITY);
       allRows = JSON.parse(JSON.stringify(INITIAL_MOCK_ROWS));
+      hepRegistryRows = [
+        { cid: '3659900311224', name: 'นายสมชาย มั่นคง (ตัวอย่าง)', comm: 'สระแก้ว', osm: 'นางวาสนา นกอิ่ม', phone: '081-9876543', date: '15/06/2569', result: 'HBsAg: Negative | Anti-HCV: Negative', yearLabel: 'ปีงบ 2569', source: 'รายชื่อไวรัสตับเก่า ปี 69' }
+      ];
     }
 
     async function handleRefreshOrReset() {
@@ -1832,6 +1855,7 @@
           OSM_BY_COMMUNITY = meta.osmByCommunity || OSM_BY_COMMUNITY;
           FISCAL_YEAR = Number(meta.fiscalYear || FISCAL_YEAR);
           if (loggedInAdmin && Array.isArray(meta.accounts)) ADMIN_ACCOUNTS = meta.accounts;
+          hepRegistryLoaded = false;
           allRows = await loadAllPatientsFromGas(meta.totalRows);
           hideGasLoading();
           syncAllViews();
@@ -1884,7 +1908,7 @@
       safeRun('แดชบอร์ดผู้บริหาร', () => renderDashboard());
       safeRun('หน้า อสม.', () => onOsmCommunityChange());
       safeRun('ตารางพิมพ์ A4', () => { renderPrintSelectorTable(true); refreshActivePreview(); });
-      safeRun('รายงาน 5 แบบ', () => renderReportPreview());
+      safeRun('รายงาน 7 แบบ', () => renderReportPreview());
       if (activeStaffPin) safeRun('หน้าเจ้าหน้าที่', () => renderStaffList(true));
       if (loggedInAdmin) {
         safeRun('แอดมินหลังบ้าน', () => {
@@ -1929,7 +1953,6 @@
       return b > 0 ? ((a / b) * 100).toFixed(1) + '%' : '0.0%';
     }
 
-    // จำแนกกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก
     function classifyTbRiskGroups(r) {
       const empty = {
         dmHigh: false, ckd: false, elderCopd: false, elderDm: false, elderSmoke: false,
@@ -1982,7 +2005,6 @@
           if (g[k]) { s[k].target++; if (done) s[k].done++; }
         });
       });
-      // ดึงจำนวน อสม. จากฐานข้อมูลเครือข่าย อสม. ประจำชุมชน (OSM_BY_COMMUNITY) มาเป็นเป้าหมายช่อง (10) อัตโนมัติ
       if (Array.isArray(commFilterList)) {
         const osmRosterCount = commFilterList.reduce((sum, c) => sum + ((OSM_BY_COMMUNITY[c] && OSM_BY_COMMUNITY[c].length) || 0), 0);
         if (osmRosterCount > s.osm.target) {
@@ -2139,7 +2161,6 @@
           </div>`;
       }
 
-      // การ์ดสรุปกลุ่มเสี่ยง X-ray ปอด 10 กลุ่ม (13 ช่องย่อย) ตามแบบรายงานอำเภอเมืองพิษณุโลก (นับเฉพาะที่มีชื่อชุมชนใน 10 ชุมชนทีม 4)
       const tbRiskCardEl = document.getElementById('tbRiskSummaryCard');
       if (tbRiskCardEl) {
         const targetComms = commFilter === 'ALL' ? TEN_COMMUNITIES : (TEN_COMMUNITIES.includes(commFilter) ? [commFilter] : []);
@@ -2527,7 +2548,7 @@
       showToast('✅ บันทึกสถานะลงพื้นที่เรียบร้อยแล้ว');
     }
 
-    // ==================== 3. พิมพ์ใบรายชื่อ & แบบฟอร์ม A4 (PDF / Word) ====================
+    // ==================== 3. พิมพ์ใบรายชื่อ & แบบฟอร์ม A4 ====================
     function renderPrintSelectorTable(resetLimit) {
       if (resetLimit !== false) printSelLimit = 80;
       const comm = document.getElementById('printCommunity').value;
@@ -2579,7 +2600,6 @@
     }
 
     function selectAllFilteredPrint() {
-      // ป้องกันเบราว์เซอร์ค้างหากเผลอกดเลือกทั้งหมดพร้อมกันหลายพันคนในโหมดแบบฟอร์มรายบุคคล
       if (currentDocMode !== 'roster' && printFilteredRows.length > 50) {
         printFilteredRows.slice(0, 50).forEach(r => selectedRowNums.add(r[I.ROW]));
         showToast('ℹ️ เลือกให้ 50 รายแรกก่อน เพื่อให้พิมพ์แบบฟอร์ม A4 ได้ลื่นไหล (แนะนำให้กรองทีละชุมชน)');
@@ -2647,7 +2667,6 @@
       const s = String(rawStr || '').trim();
       if (!s) return '';
 
-      // 1) รูปแบบ ISO: yyyy-mm-dd หรือ yyyy/mm/dd
       let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
       if (m) {
         let y = parseInt(m[1], 10);
@@ -2655,7 +2674,6 @@
         return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${y}`;
       }
 
-      // 2) รูปแบบที่มีเครื่องหมาย / หรือ - คั่น 3 ส่วน (เช่น dd/mm/yyyy หรือ mm/dd/yyyy)
       m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
       if (m) {
         const p1 = parseInt(m[1], 10);
@@ -2664,7 +2682,6 @@
         const isCE = y < 2200;
         if (isCE) y += 543;
         let dd = p1, mm = p2;
-        // หากตัวหน้า <= 12 และตัวกลาง > 12 แสดงว่าฐานข้อมูลส่งมาเป็น mm/dd/yyyy ให้สลับเป็น dd/mm
         if (p1 <= 12 && p2 > 12) {
           dd = p2;
           mm = p1;
@@ -2672,7 +2689,6 @@
         return `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${y}`;
       }
 
-      // 3) รูปแบบวันที่ภาษาไทย เช่น 14 มี.ค. 2501 หรือ 14 มีนาคม 2501
       const thaiMonths = {
         'ม.ค.': '01', 'มกราคม': '01', 'ก.พ.': '02', 'กุมภาพันธ์': '02',
         'มี.ค.': '03', 'มีนาคม': '03', 'เม.ย.': '04', 'เมษายน': '04',
@@ -2723,14 +2739,40 @@
       return { isMale, isFemale, ageNum, dobStr, bornBefore2535, houseNo, apptThai };
     }
 
-    // สร้างกล่องสี่เหลี่ยมและเครื่องหมายถูกขนาดใหญ่พิเศษสำหรับแบบฟอร์ม A4
     function renderBigChk(checked) {
       return `<span class="chk-box${checked ? ' checked' : ''}">${checked ? '✔' : '&nbsp;'}</span>`;
     }
 
-    // แบบฟอร์มส่งตรวจ X-ray ปอด (TB) — เน้นกลุ่มเสี่ยงข้อ 3-5 และเว้นพื้นที่ด้านล่างว่างโล่งสำหรับประทับตราและลงผลตรวจ
+    function renderMiniChk(checked) {
+      return `<span class="chk-box${checked ? ' checked' : ''}" style="width:14px; height:14px; font-size:12px; border-width:1.5px; margin-right:2px;">${checked ? '✔' : '&nbsp;'}</span>`;
+    }
+
+    function parseRightsFlags(rawRights) {
+      const s = String(rawRights || '').trim();
+      const lower = s.toLowerCase();
+      let isUc = false, isGov = false, isGovCentral = false, isGovLocal = false, isGovState = false, isSso = false, ssoHosp = '';
+      if (s.includes('ประกันสังคม') || lower.includes('sso') || lower.includes('ปกส')) {
+        isSso = true;
+        const m = s.match(/(?:รพ\.?|โรงพยาบาล)\s*(.+)$/);
+        if (m && m[1]) ssoHosp = m[1].trim();
+        else {
+          const cleaned = s.replace(/3\.\s*/g, '').replace(/ประกันสังคม/g, '').replace(/[:\-()]/g, '').trim();
+          if (cleaned) ssoHosp = cleaned;
+        }
+      } else if (s.includes('เบิกได้') || s.includes('กรมบัญชีกลาง') || s.includes('ท้องถิ่น') || s.includes('รัฐวิสาหกิจ') || s.includes('ข้าราชการ') || s.includes('อปท')) {
+        isGov = true;
+        if (s.includes('กรมบัญชีกลาง') || s.includes('ข้าราชการ')) isGovCentral = true;
+        else if (s.includes('ท้องถิ่น') || s.includes('อปท')) isGovLocal = true;
+        else if (s.includes('รัฐวิสาหกิจ')) isGovState = true;
+      } else if (!s || s.includes('บัตรทอง') || lower.includes('uc') || s.includes('30')) {
+        isUc = true;
+      }
+      return { isUc, isGov, isGovCentral, isGovLocal, isGovState, isSso, ssoHosp };
+    }
+
     function buildXrayFormHtml(r, idx) {
       const m = parsePatientMeta(r);
+      const rf = parseRightsFlags(r[I.RIGHTS]);
       const unitName = document.getElementById('printUnitName').value || 'ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4';
       const risk = r[I.TB_RISK] || '';
       const a1c = parseFloat(r[I.HBA1C]);
@@ -2782,23 +2824,21 @@
                 <td colspan="2" style="background:#f8fafc; line-height:1.55; padding:5px 8px;">
                   <div style="font-weight:bold; font-size:15px; margin-bottom:2px;">กลุ่มงานรังสีวิทยา โรงพยาบาลพุทธชินราช พิษณุโลก</div>
                   <div>
-                    <b>ชื่อ-สกุล</b> <span class="dotted-line" style="min-width:190px;">${esc(r[I.NAME])}</span>
-                    &nbsp;&nbsp;<b>HN</b> <span class="dotted-line" style="min-width:75px;">${esc(r[I.HN])}</span>
-                    &nbsp;&nbsp;<b>อายุ</b> <span class="dotted-line" style="min-width:35px; text-align:center;">${m.ageNum || '....'}</span> ปี
-                  </div>
-                  <div>
-                    <b>เลขบัตรประชาชน</b> <span class="dotted-line" style="min-width:145px;">${esc(r[I.CID])}</span>
-                    &nbsp;&nbsp;<b>สิทธิการรักษา</b> <span class="dotted-line" style="min-width:155px;">${esc(r[I.RIGHTS] || 'บัตรทอง (UC)')}</span>
-                  </div>
-                  <div>
-                    <b>วัน/เดือน/ปี เกิด</b> <span class="dotted-line" style="min-width:100px;">${esc(m.dobStr || '..................')}</span>
-                    &nbsp;&nbsp;<b>อาชีพ</b> <span class="dotted-line" style="min-width:95px;"></span>
+                    <b>เลขบัตรประชาชน</b> <span class="dotted-line" style="min-width:140px;">${esc(r[I.CID])}</span>
+                    &nbsp;&nbsp;<b>วัน/เดือน/ปี เกิด</b> <span class="dotted-line" style="min-width:100px;">${esc(m.dobStr || '..................')}</span>
                     &nbsp;&nbsp;<b>เบอร์โทร.</b> <span class="dotted-line" style="min-width:110px;">${esc(r[I.PHONE])}</span>
                   </div>
+                  <div style="font-size:13px; line-height:1.65; margin:2px 0;">
+                    <b>สิทธิการรักษา:</b>
+                    ${renderMiniChk(rf.isUc)} 1. บัตรทอง &nbsp;
+                    ${renderMiniChk(rf.isGov)} 2. เบิกได้ (${renderMiniChk(rf.isGovCentral)} กรมบัญชีกลาง ${renderMiniChk(rf.isGovLocal)} ท้องถิ่น ${renderMiniChk(rf.isGovState)} รัฐวิสาหกิจ) &nbsp;
+                    ${renderMiniChk(rf.isSso)} 3. ประกันสังคม รพ.<span class="dotted-line" style="min-width:95px;">${esc(rf.ssoHosp)}</span>
+                  </div>
                   <div>
-                    <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:65px;">${esc(m.houseNo)}</span>
-                    &nbsp;ถนน <span class="dotted-line" style="min-width:115px;">${esc(r[I.ROAD])}</span>
-                    &nbsp;ชุมชน <span class="dotted-line" style="min-width:135px;">${esc(r[I.COMM])}</span>
+                    <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:60px;">${esc(m.houseNo)}</span>
+                    &nbsp;ถนน <span class="dotted-line" style="min-width:110px;">${esc(r[I.ROAD])}</span>
+                    &nbsp;ชุมชน <span class="dotted-line" style="min-width:125px;">${esc(r[I.COMM])}</span>
+                    &nbsp;<b>อาชีพ</b> <span class="dotted-line" style="min-width:75px;"></span>
                   </div>
                 </td>
               </tr>
@@ -2858,7 +2898,6 @@
         </div>`;
     }
 
-    // แบบฟอร์มตรวจคัดกรองความเสี่ยงโรคไวรัสตับอักเสบ บี และ ซี (ขยายสัดส่วนเรียง 12 ข้อเต็มหน้า A4 พอดีเหมือนต้นฉบับ)
     function buildHepFormHtml(r, idx) {
       const m = parsePatientMeta(r);
       const unitName = document.getElementById('printUnitName').value || 'ศูนย์สุขภาพเมือง พิษณุโลก (PCC 2 ทีม 4)';
@@ -2971,47 +3010,42 @@
         </div>`;
     }
 
-    // ใบรายชื่อแจก อสม. (A4 แนวนอน)
     function buildRosterHtml(rows) {
       const comm = document.getElementById('printCommunity').value;
       const unitName = document.getElementById('printUnitName').value;
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน' : 'ชุมชน ' + comm;
       return `
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <div class="text-center mb-3">
-            <h3 class="text-lg font-bold text-black">ทะเบียนรายชื่อกลุ่มเป้าหมายคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C (สำหรับ อสม. ลงพื้นที่)</h3>
-            <p class="text-sm text-black">${esc(unitName)} • ${esc(commLabel)} • จำนวน ${rows.length.toLocaleString()} ราย</p>
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
+          <div class="text-center mb-1.5">
+            <h3 class="text-base font-bold text-black leading-tight">ทะเบียนรายชื่อกลุ่มเป้าหมายคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C (สำหรับ อสม. ลงพื้นที่)</h3>
+            <p class="text-xs text-black">${esc(unitName)} • ${esc(commLabel)} • จำนวน ${rows.length.toLocaleString()} ราย</p>
           </div>
-          <table class="roster-table w-full text-sm border-collapse text-black">
+          <table class="roster-table compact-roster w-full text-xs border-collapse text-black leading-tight">
             <thead>
               <tr class="bg-slate-100">
-                <th class="border-2 border-black px-1.5 py-2 text-center align-middle w-10">ที่</th>
-                <th class="border-2 border-black px-2 py-2 text-center align-middle">ชื่อ - นามสกุล</th>
-                <th class="border-2 border-black px-1.5 py-2 text-center align-middle w-24">อายุ/วันเกิด</th>
-                <th class="border-2 border-black px-2 py-2 text-center align-middle">ที่อยู่</th>
-                <th class="border-2 border-black px-1.5 py-2 text-center align-middle w-28">เบอร์โทร</th>
-                <th class="border-2 border-black px-2 py-2 text-center align-middle w-36">อสม.ผู้ดูแล</th>
-                <th class="border-2 border-black px-2 py-2 text-center align-middle w-44">สิทธิคัดกรองที่ได้</th>
-                <th class="border-2 border-black px-2 py-2 text-center align-middle w-48">ผลการแจ้งนัด (อสม. ติ๊ก ✔)</th>
+                <th class="border border-black px-1 py-1 text-center align-middle w-8">ที่</th>
+                <th class="border border-black px-1.5 py-1 text-center align-middle">ชื่อ - นามสกุล (อายุ)</th>
+                <th class="border border-black px-1.5 py-1 text-center align-middle">ที่อยู่ / เบอร์โทร</th>
+                <th class="border border-black px-1.5 py-1 text-center align-middle w-32">อสม.ผู้ดูแล</th>
+                <th class="border border-black px-1.5 py-1 text-center align-middle w-40">สิทธิคัดกรองที่ได้</th>
+                <th class="border border-black px-1.5 py-1 text-center align-middle w-52">ผลการแจ้งนัด (อสม. ติ๊ก ✔)</th>
               </tr>
             </thead>
             <tbody>
               ${rows.map((r, idx) => {
                 const eligText = [];
-                if (hasTB(r)) eligText.push(`<b>X-ray ปอด</b> (${esc(r[I.TB_RISK])})`);
-                if (hasHep(r)) eligText.push(esc(r[I.HEP_SUM]));
+                if (hasTB(r)) eligText.push(`<b>TB</b> (${esc(r[I.TB_RISK])})`);
+                if (hasHep(r)) eligText.push(esc(r[I.HEP_SUM].replace('ตับ B (Success) + ตับ C (Warning)', 'ตับ B+C')));
+                const phonePart = (r[I.PHONE] && r[I.PHONE] !== '-') ? ` <span style="white-space:nowrap;">(โทร.${esc(r[I.PHONE])})</span>` : '';
                 return `
                   <tr>
-                    <td class="border border-black px-1.5 py-1.5 text-center font-bold">${idx + 1}</td>
-                    <td class="border border-black px-2 py-1.5 font-bold">${esc(r[I.NAME])}</td>
-                    <td class="border border-black px-1.5 py-1.5 text-center">${esc(r[I.AGE])}</td>
-                    <td class="border border-black px-2 py-1.5">${esc(r[I.ADDR])}</td>
-                    <td class="border border-black px-1.5 py-1.5 text-center">${esc(r[I.PHONE])}</td>
-                    <td class="border border-black px-2 py-1.5">${esc(r[I.OSM] || '-')}</td>
-                    <td class="border border-black px-2 py-1.5">${eligText.join('<br>')}</td>
-                    <td class="border border-black px-2 py-1.5" style="line-height:1.7;">
-                      ${renderBigChk(false)} แจ้งแล้ว &nbsp; ${renderBigChk(false)} ฝากญาติ<br>
-                      ${renderBigChk(false)} ไม่อยู่ &nbsp;&nbsp;&nbsp; ${renderBigChk(false)} นอกเขต/ย้าย
+                    <td class="border border-black px-1 py-0.5 text-center font-bold">${idx + 1}</td>
+                    <td class="border border-black px-1.5 py-0.5"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(r[I.AGE])})</span></td>
+                    <td class="border border-black px-1.5 py-0.5">${esc(r[I.ADDR])}${phonePart}</td>
+                    <td class="border border-black px-1.5 py-0.5">${esc(r[I.OSM] || '-')}</td>
+                    <td class="border border-black px-1.5 py-0.5">${eligText.join(' + ')}</td>
+                    <td class="border border-black px-1.5 py-0.5 whitespace-nowrap">
+                      ${renderMiniChk(false)}แจ้งแล้ว ${renderMiniChk(false)}ฝากญาติ ${renderMiniChk(false)}ไม่อยู่ ${renderMiniChk(false)}ย้าย/นอกเขต
                     </td>
                   </tr>`;
               }).join('')}
@@ -3042,7 +3076,6 @@
 
     function exportHtmlAsWord(bodyContent, filename, isLandscape) {
       const pageSize = isLandscape ? '29.7cm 21cm' : '21cm 29.7cm';
-      // แยกสตริงแท็กโครงสร้างเอกสารทั้งหมด เพื่อป้องกันไม่ให้เบราว์เซอร์แทรกสคริปต์ผิดตำแหน่ง
       const lt = '<';
       const openHtml = lt + 'html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">';
       const openHead = lt + 'head>';
@@ -3107,19 +3140,62 @@
       showToast('📊 ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว');
     }
 
-    // ==================== 3.5 ศูนย์พิมพ์รายงาน 6 แบบ ====================
-    function setReportMode(mode) {
+    // ==================== 3.5 ศูนย์พิมพ์รายงาน 7 แบบ ====================
+    function populateReportYearDropdown() {
+      const sel = document.getElementById('reportYearFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const yearsSet = new Set(['ปีงบ 2569', `ปีงบ ${FISCAL_YEAR}`]);
+      hepRegistryRows.forEach(item => {
+        if (item.yearLabel) yearsSet.add(item.yearLabel);
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b.localeCompare(a, 'th'));
+      sel.innerHTML = `<option value="ALL">ทุกปีงบประมาณ (สะสมทั้งหมด ${hepRegistryRows.length.toLocaleString()} ราย)</option>` +
+        sortedYears.map(y => {
+          const cnt = hepRegistryRows.filter(x => x.yearLabel === y).length;
+          return `<option value="${esc(y)}">${esc(y)} (${cnt.toLocaleString()} ราย)</option>`;
+        }).join('');
+      if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
+    async function setReportMode(mode) {
       currentReportMode = mode;
-      const modes = ['appt_list', 'appt_summary', 'results_list', 'abnormal_list', 'pending_list', 'tb_risk_5'];
+      const modes = ['appt_list', 'appt_summary', 'results_list', 'abnormal_list', 'pending_list', 'tb_risk_5', 'hep_registry'];
       modes.forEach(m => {
         const btn = document.getElementById('rep-btn-' + m);
         if (!btn) return;
-        btn.className = m === mode
-          ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-teal-700 text-white border-teal-700 shadow-sm'
-          : (m === 'tb_risk_5'
-            ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
-            : 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100');
+        const baseCls = 'px-3 py-2.5 rounded-xl text-xs font-bold text-left border transition cursor-pointer ' + (m === 'hep_registry' ? 'sm:col-span-2 ' : '');
+        if (m === mode) {
+          btn.className = baseCls + 'bg-teal-700 text-white border-teal-700 shadow-sm';
+        } else if (m === 'tb_risk_5') {
+          btn.className = baseCls + 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100';
+        } else if (m === 'hep_registry') {
+          btn.className = baseCls + 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100';
+        } else {
+          btn.className = baseCls + 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        }
       });
+
+      const yearWrap = document.getElementById('reportYearFilterWrap');
+      if (yearWrap) yearWrap.classList.toggle('hidden', mode !== 'hep_registry');
+
+      if (mode === 'hep_registry') {
+        if (isBackendConnected() && !hepRegistryLoaded) {
+          try {
+            showGasLoading('กำลังโหลดทะเบียนผู้เคยตรวจไวรัสตับ B-C แล้ว...', 'ดึงข้อมูลสะสมจาก Google Sheets', 45);
+            const res = await gasCall('getHepRegistry', getAuthPayload());
+            hideGasLoading();
+            if (res && res.success && Array.isArray(res.rows)) {
+              hepRegistryRows = res.rows;
+              hepRegistryLoaded = true;
+            }
+          } catch (err) {
+            hideGasLoading();
+            showToast('⚠️ โหลดทะเบียนตรวจตับไม่สำเร็จ: ' + err.message);
+          }
+        }
+        populateReportYearDropdown();
+      }
       renderReportPreview();
     }
 
@@ -3166,6 +3242,79 @@
       const base = getReportFilteredBase();
       const comm = document.getElementById('reportCommunity').value || 'ALL';
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน (ทีม 4)' : 'ชุมชน' + comm;
+
+      // รายงานที่ 7: ทะเบียนผู้เคยตรวจไวรัสตับ B-C แล้ว (สะสมข้ามปี / เลือกดูแยกตามปีงบประมาณได้)
+      if (currentReportMode === 'hep_registry') {
+        const yearFilter = (document.getElementById('reportYearFilter') && document.getElementById('reportYearFilter').value) || 'ALL';
+        const q = (document.getElementById('reportSearch').value || '').trim().toLowerCase();
+
+        // รวมข้อมูลจากทะเบียนสะสม + คนที่ตรวจตับแล้วในปีปัจจุบัน
+        const mergedMap = {};
+        hepRegistryRows.forEach(item => {
+          const k = (item.cid && item.cid !== '-') ? item.cid : item.name;
+          mergedMap[k] = Object.assign({}, item);
+        });
+        allRows.forEach(r => {
+          if (!isHepDone(r)) return;
+          const k = (r[I.CID] && r[I.CID] !== '-') ? r[I.CID] : r[I.NAME];
+          if (!mergedMap[k]) {
+            mergedMap[k] = {
+              cid: r[I.CID] || '-',
+              name: r[I.NAME] || '-',
+              comm: r[I.COMM] || 'ยังไม่ระบุชุมชน (TB)',
+              osm: r[I.OSM] || '-',
+              phone: r[I.PHONE] || '-',
+              date: r[I.HEP_DATE] || '-',
+              result: `HBsAg: ${r[I.HEP_B_RES] || '-'} | Anti-HCV: ${r[I.HEP_C_RES] || '-'}`,
+              yearLabel: `ปีงบ ${FISCAL_YEAR}`,
+              source: `คัดกรองปีงบ ${FISCAL_YEAR}`
+            };
+          }
+        });
+
+        const list = Object.keys(mergedMap).map(k => mergedMap[k]).filter(item => {
+          if (comm !== 'ALL' && item.comm !== comm) return false;
+          if (yearFilter !== 'ALL' && item.yearLabel !== yearFilter) return false;
+          if (q) {
+            const hay = `${item.name} ${item.cid} ${item.comm} ${item.osm} ${item.result} ${item.yearLabel}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => (a.comm || '').localeCompare(b.comm || '', 'th') || (a.name || '').localeCompare(b.name || '', 'th'));
+
+        const headers = ['ที่', 'ชื่อ - นามสกุล', 'เลขบัตรประชาชน (CID)', 'ชุมชน', 'อสม.ผู้ดูแล', 'วันที่เคยตรวจ', 'ผลการตรวจตับ B / C', 'ปีงบฯ ที่ตรวจ'];
+        const csvRows = list.map((item, i) => [
+          i + 1, item.name, item.cid, item.comm, item.osm || '-', item.date || '-', item.result || 'ตรวจแล้ว', item.yearLabel || '-'
+        ]);
+        const yearSubtitle = yearFilter === 'ALL' ? 'ทุกปีงบประมาณ (สะสมทั้งหมด)' : yearFilter;
+        const html = `
+          <div class="report-sheet">
+            ${buildReportHeaderHtml(
+              'รายงานที่ 7: ทะเบียนรายชื่อผู้เคยตรวจคัดกรองไวรัสตับอักเสบ B-C แล้ว (ใช้สิทธิแล้ว ไม่ต้องตามซ้ำ)',
+              `พื้นที่: ${commLabel} • รอบข้อมูล: ${yearSubtitle} • จำนวน ${list.length.toLocaleString()} ราย`
+            )}
+            <table class="report-table">
+              <thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${csvRows.length ? csvRows.map(row => `
+                  <tr>
+                    <td style="text-align:center;">${row[0]}</td>
+                    <td style="font-weight:600;">${esc(row[1])}</td>
+                    <td style="text-align:center;">${esc(row[2])}</td>
+                    <td>${esc(row[3])}</td>
+                    <td>${esc(row[4])}</td>
+                    <td style="text-align:center;">${esc(row[5])}</td>
+                    <td style="text-align:center;">${esc(row[6])}</td>
+                    <td style="text-align:center; font-weight:600; color:#065f46;">${esc(row[7])}</td>
+                  </tr>`).join('') : `<tr><td colspan="8" style="text-align:center; padding:16px;">ไม่พบรายชื่อผู้เคยตรวจไวรัสตับ B-C ตามเงื่อนไขที่เลือก</td></tr>`}
+              </tbody>
+            </table>
+            ${buildReportFooterHtml()}
+          </div>`;
+        return { html, headers, csvRows, filename: `รายงาน7_ทะเบียนเคยตรวจตับBCแล้ว_${yearSubtitle.replace(/\s+/g, '_')}` };
+      }
 
       if (currentReportMode === 'appt_list') {
         const list = base.filter(r => isInArea(r) && (isXrayDone(r) || isHepDone(r)));
@@ -3319,7 +3468,6 @@
         return { html, headers, csvRows, filename: `รายงาน4_ผลผิดปกติและส่งต่อแพทย์_ปี${FISCAL_YEAR}` };
       }
 
-      // รายงานที่ 6: แบบรายงานการเอกซเรย์ค้นหาผู้ติดเชื้อวัณโรคในกลุ่มเสี่ยง 10 กลุ่ม (13 ช่องย่อย ตามแบบอำเภอเมืองพิษณุโลก)
       if (currentReportMode === 'tb_risk_5') {
         const comms = comm === 'ALL' ? TEN_COMMUNITIES : [comm];
         const groupCols = [
@@ -3602,7 +3750,7 @@
       showToast('✅ บันทึกผลตรวจเรียบร้อยแล้ว (ซิงค์แดชบอร์ดและรายงานทันที)');
     }
 
-    // ==================== 5. แอดมินหลังบ้าน (จัดการผู้ป่วย/ชุมชน/อสม./บัญชีผู้ใช้/ปีงบฯ) ====================
+    // ==================== 5. แอดมินหลังบ้าน ====================
     function switchAdminSubTab(sub) {
       ['patients', 'communities', 'osm', 'accounts', 'fiscal'].forEach(s => {
         document.getElementById('admin-panel-' + s).classList.toggle('hidden', s !== sub);
@@ -3646,59 +3794,121 @@
       showToast(`✅ ย้าย "${r[I.NAME]}" เข้าชุมชน "${newComm}" เรียบร้อยแล้ว`);
     }
 
-    // --- 5.1 จัดการผู้ป่วย ---
     function renderAdminPatients(resetLimit) {
       if (resetLimit !== false) adminPatLimit = 50;
+      const q = (document.getElementById('adminPatientSearch').value || '').trim().toLowerCase();
+      const commFilter = document.getElementById('adminPatientCommFilter').value || 'ALL';
+
       const unassignedCnt = allRows.filter(r => r[I.COMM] === 'ยังไม่ระบุชุมชน (TB)').length;
       const banner = document.getElementById('unassignedTbBanner');
       if (banner) {
         banner.classList.toggle('hidden', unassignedCnt === 0);
-        document.getElementById('unassignedTbCount').textContent = unassignedCnt.toLocaleString();
+        const cntEl = document.getElementById('unassignedTbCount');
+        if (cntEl) cntEl.textContent = unassignedCnt.toLocaleString();
       }
 
-      const q = (document.getElementById('adminPatientSearch').value || '').trim().toLowerCase();
-      const comm = document.getElementById('adminPatientCommFilter').value || 'ALL';
-      const list = allRows.filter(r => {
-        if (comm !== 'ALL' && r[I.COMM] !== comm) return false;
-        if (q && !(r[I.NAME] + ' ' + r[I.CID] + ' ' + r[I.HN] + ' ' + r[I.COMM]).toLowerCase().includes(q)) return false;
+      const filtered = allRows.filter(r => {
+        if (commFilter !== 'ALL' && r[I.COMM] !== commFilter) return false;
+        if (q) {
+          const hay = (r[I.NAME] + ' ' + r[I.CID] + ' ' + r[I.HN] + ' ' + r[I.COMM] + ' ' + r[I.PHONE]).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
-      const shown = list.slice(0, adminPatLimit);
-      const commSelectOpts = TEN_COMMUNITIES.concat(['ยังไม่ระบุชุมชน (TB)']);
 
-      document.getElementById('adminPatientsBody').innerHTML = shown.map(r => {
-        const isUnassigned = r[I.COMM] === 'ยังไม่ระบุชุมชน (TB)';
-        return `
-        <tr class="hover:bg-slate-50 ${isUnassigned ? 'bg-amber-50/40' : ''}">
-          <td class="px-3 py-2">
-            <div class="font-bold text-slate-800">${esc(r[I.NAME])} <span class="text-xs font-normal text-slate-500">(${esc(r[I.AGE])})</span></div>
-            <div class="text-xs text-slate-400">CID: ${esc(r[I.CID])} • HN: ${esc(r[I.HN])}</div>
-          </td>
-          <td class="px-2 py-2 text-xs">
-            <select onchange="quickAssignCommunity(${r[I.ROW]}, this.value)" class="border ${isUnassigned ? 'border-amber-400 bg-amber-50 font-bold text-amber-900' : 'border-slate-300 bg-white text-teal-800 font-semibold'} rounded-lg px-2 py-1 text-xs mb-1">
-              ${commSelectOpts.map(c => `<option value="${esc(c)}" ${r[I.COMM] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-            </select>
-            <div class="text-slate-500">ถ.${esc(r[I.ROAD])}</div>
-          </td>
-          <td class="px-2 py-2 text-xs text-center">
-            <span class="badge bg-slate-100 text-slate-700">${esc(r[I.TYPE])}</span>
-            ${hasHep(r) ? `<div class="text-[11px] text-teal-700 mt-0.5">${esc(r[I.HEP_SUM])}</div>` : ''}
-          </td>
-          <td class="px-2 py-2 text-xs text-center text-slate-600">${esc(r[I.PHONE] || '-')}</td>
-          <td class="px-3 py-2 text-center space-x-1 whitespace-nowrap">
-            <button onclick="openAdminPatientModal(${r[I.ROW]})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">✏️ แก้ไข</button>
-            <button onclick="confirmDeletePatient(${r[I.ROW]})" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">🗑️ ลบ</button>
-          </td>
-        </tr>`;
-      }).join('') || `<tr><td colspan="5" class="text-center py-8 text-slate-400">ไม่พบรายชื่อผู้ป่วยตามเงื่อนไข</td></tr>`;
+      const shown = filtered.slice(0, adminPatLimit);
+      const commOpts = [...TEN_COMMUNITIES, 'ยังไม่ระบุชุมชน (TB)'];
+      const tbody = document.getElementById('adminPatientsBody');
+      if (tbody) {
+        tbody.innerHTML = shown.map(r => {
+          const optsHtml = commOpts.map(c => `<option value="${esc(c)}" ${r[I.COMM] === c ? 'selected' : ''}>${esc(c)}</option>`).join('');
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-3 py-2">
+                <div class="font-bold text-slate-800">${esc(r[I.NAME])} <span class="text-xs font-normal text-slate-500">(${esc(r[I.AGE])})</span></div>
+                <div class="text-[11px] text-slate-400">CID: ${esc(r[I.CID])}${r[I.HN] && r[I.HN] !== '-' ? ' • HN: ' + esc(r[I.HN]) : ''} • สิทธิ: ${esc(r[I.RIGHTS] || 'บัตรทอง (UC)')}</div>
+              </td>
+              <td class="px-2 py-2">
+                <select onchange="quickAssignCommunity(${r[I.ROW]}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-semibold text-teal-900">
+                  ${optsHtml}
+                </select>
+                <div class="text-[11px] text-slate-400 mt-0.5">ถ.${esc(r[I.ROAD])}</div>
+              </td>
+              <td class="px-2 py-2 text-center">
+                <span class="badge ${r[I.TYPE] === 'ทั้ง X-ray ปอด + ตับ B-C' ? 'bg-indigo-100 text-indigo-800' : r[I.TYPE] === 'เฉพาะ X-ray ปอด (TB)' ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'}">${esc(r[I.TYPE])}</span>
+              </td>
+              <td class="px-2 py-2 text-center text-xs text-slate-600">${esc(r[I.PHONE] || '-')}</td>
+              <td class="px-3 py-2 text-center space-x-1 whitespace-nowrap">
+                <button onclick="openAdminPatientModal(${r[I.ROW]})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">✏️ แก้ไข</button>
+                <button onclick="confirmDeletePatient(${r[I.ROW]})" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">🗑️ ลบ</button>
+              </td>
+            </tr>`;
+        }).join('') || `<tr><td colspan="5" class="text-center py-6 text-slate-400">ไม่พบรายชื่อผู้ป่วยตามเงื่อนไข</td></tr>`;
+      }
 
       const moreWrap = document.getElementById('adminPatLoadMoreWrap');
-      if (moreWrap) moreWrap.classList.toggle('hidden', list.length <= adminPatLimit);
+      if (moreWrap) moreWrap.classList.toggle('hidden', filtered.length <= adminPatLimit);
     }
 
     function loadMoreAdminPat() {
       adminPatLimit += 50;
       renderAdminPatients(false);
+    }
+
+    function onAdmPatRightsChange() {
+      const mainSel = document.getElementById('admPatRightsMain');
+      const detInp = document.getElementById('admPatRightsDetail');
+      if (!mainSel || !detInp) return;
+      const v = mainSel.value;
+      if (v === 'ประกันสังคม') {
+        detInp.placeholder = 'ระบุชื่อ รพ. ประกันสังคม เช่น รพ.พุทธชินราช';
+        detInp.classList.remove('hidden');
+      } else if (v === 'อื่นๆ') {
+        detInp.placeholder = 'ระบุสิทธิการรักษาอื่นๆ...';
+        detInp.classList.remove('hidden');
+      } else {
+        detInp.classList.add('hidden');
+      }
+    }
+
+    function setAdmPatRightsUI(rawRights) {
+      const mainSel = document.getElementById('admPatRightsMain');
+      const detInp = document.getElementById('admPatRightsDetail');
+      if (!mainSel || !detInp) return;
+      const s = String(rawRights || '').trim();
+      detInp.value = '';
+      if (!s || s.includes('บัตรทอง') || s.toLowerCase().includes('uc')) {
+        mainSel.value = 'บัตรทอง (UC)';
+      } else if (s.includes('กรมบัญชีกลาง') || s.includes('ข้าราชการ')) {
+        mainSel.value = 'เบิกได้ - กรมบัญชีกลาง';
+      } else if (s.includes('ท้องถิ่น') || s.includes('อปท')) {
+        mainSel.value = 'เบิกได้ - ท้องถิ่น';
+      } else if (s.includes('รัฐวิสาหกิจ')) {
+        mainSel.value = 'เบิกได้ - รัฐวิสาหกิจ';
+      } else if (s.includes('ประกันสังคม')) {
+        mainSel.value = 'ประกันสังคม';
+        const m = s.match(/(?:รพ\.?|โรงพยาบาล)\s*(.+)$/);
+        detInp.value = m && m[1] ? m[1].trim() : s.replace(/ประกันสังคม/g, '').replace(/[:\-()]/g, '').trim();
+      } else {
+        mainSel.value = 'อื่นๆ';
+        detInp.value = s;
+      }
+      onAdmPatRightsChange();
+    }
+
+    function getAdmPatRightsValue() {
+      const mainSel = document.getElementById('admPatRightsMain');
+      const detInp = document.getElementById('admPatRightsDetail');
+      if (!mainSel) return 'บัตรทอง (UC)';
+      const v = mainSel.value;
+      const det = (detInp ? detInp.value : '').trim();
+      if (v === 'ประกันสังคม') {
+        return det ? `ประกันสังคม รพ.${det.replace(/^รพ\.?\s*/, '')}` : 'ประกันสังคม';
+      }
+      if (v === 'อื่นๆ') {
+        return det || 'อื่นๆ';
+      }
+      return v;
     }
 
     function openAdminPatientModal(rowNum) {
@@ -3709,7 +3919,7 @@
         document.getElementById('admPatAge').value = '';
         document.getElementById('admPatCid').value = '';
         document.getElementById('admPatHn').value = '';
-        document.getElementById('admPatRights').value = 'บัตรทอง (UC)';
+        setAdmPatRightsUI('บัตรทอง (UC)');
         document.getElementById('admPatComm').value = TEN_COMMUNITIES[0] || 'ยังไม่ระบุชุมชน (TB)';
         document.getElementById('admPatRoad').value = '';
         document.getElementById('admPatPhone').value = '';
@@ -3726,7 +3936,7 @@
         document.getElementById('admPatAge').value = r[I.AGE] || '';
         document.getElementById('admPatCid').value = r[I.CID] || '';
         document.getElementById('admPatHn').value = r[I.HN] || '';
-        document.getElementById('admPatRights').value = r[I.RIGHTS] || 'บัตรทอง (UC)';
+        setAdmPatRightsUI(r[I.RIGHTS] || 'บัตรทอง (UC)');
         document.getElementById('admPatComm').value = r[I.COMM] || 'ยังไม่ระบุชุมชน (TB)';
         document.getElementById('admPatRoad').value = r[I.ROAD] || '';
         document.getElementById('admPatPhone').value = r[I.PHONE] || '';
@@ -3748,7 +3958,7 @@
       }
       const age = document.getElementById('admPatAge').value.trim() || '-';
       const hn = document.getElementById('admPatHn').value.trim() || '-';
-      const rights = document.getElementById('admPatRights').value.trim() || 'บัตรทอง (UC)';
+      const rights = getAdmPatRightsValue();
       const comm = document.getElementById('admPatComm').value || 'ยังไม่ระบุชุมชน (TB)';
       const road = document.getElementById('admPatRoad').value.trim() || '-';
       const phone = document.getElementById('admPatPhone').value.trim() || '-';
@@ -4073,7 +4283,7 @@
       });
     }
 
-    // --- 5.4 จัดการบัญชีผู้ใช้ & แอดมิน (Username / Password) ---
+    // --- 5.4 จัดการบัญชีผู้ใช้ ---
     function renderAdminAccounts() {
       const tbody = document.getElementById('adminAccountsBody');
       if (!tbody) return;
@@ -4209,7 +4419,7 @@
       });
     }
 
-    // --- 5.5 ปีงบประมาณ, นำเข้า/ส่งออกข้อมูล & ขึ้นรอบปีใหม่ (ตัดสิทธิ ตับ B/C 1 ครั้งตลอดชีวิต) ---
+    // --- 5.5 ปีงบประมาณ, นำเข้า/ส่งออกข้อมูล & ขึ้นรอบปีใหม่ ---
     async function saveFiscalYear() {
       const y = parseInt(document.getElementById('fiscalYearInput').value, 10);
       if (isNaN(y) || y < 2565 || y > 2650) {
@@ -4248,6 +4458,7 @@
               if (!res || !res.success) { hideGasLoading(); showToast('⚠️ ' + ((res && res.message) || 'ดำเนินการไม่สำเร็จ')); return; }
               FISCAL_YEAR = res.fiscalYear;
               retiredHepCnt = res.retiredHepCnt || 0;
+              hepRegistryLoaded = false;
               allRows = await loadAllPatientsFromGas(res.totalRows);
               hideGasLoading();
             } catch (err) {
@@ -4322,6 +4533,7 @@
             if (meta && meta.success && meta.osmByCommunity) {
               OSM_BY_COMMUNITY = meta.osmByCommunity;
             }
+            hepRegistryLoaded = false;
             allRows = await loadAllPatientsFromGas(res.totalRows);
             hideGasLoading();
             syncAllViews();
