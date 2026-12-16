@@ -2811,35 +2811,64 @@
     }
 
     function renderMiniChk(checked) {
-      return `<span class="chk-box${checked ? ' checked' : ''}" style="width:14px; height:14px; font-size:12px; border-width:1.5px; margin-right:2px;">${checked ? '✔' : '&nbsp;'}</span>`;
+      return `<span class="chk-box${checked ? ' checked' : ''}" style="width:15px;height:15px;font-size:13px;">${checked ? '✔' : '&nbsp;'}</span>`;
     }
 
     function parseRightsFlags(rawRights) {
       const s = String(rawRights || '').trim();
-      const lower = s.toLowerCase();
-      let isUc = false, isGov = false, isGovCentral = false, isGovLocal = false, isGovState = false, isSso = false, ssoHosp = '';
-      if (s.includes('ประกันสังคม') || lower.includes('sso') || lower.includes('ปกส')) {
-        isSso = true;
+      const isGovCentral = s.includes('กรมบัญชีกลาง') || s.includes('ข้าราชการ');
+      const isGovLocal = s.includes('ท้องถิ่น') || s.includes('อปท');
+      const isGovState = s.includes('รัฐวิสาหกิจ');
+      const isGov = isGovCentral || isGovLocal || isGovState || s.includes('เบิกได้');
+      const isSso = s.includes('ประกันสังคม');
+      let ssoHosp = '';
+      if (isSso) {
         const m = s.match(/(?:รพ\.?|โรงพยาบาล)\s*(.+)$/);
-        if (m && m[1]) ssoHosp = m[1].trim();
-        else {
-          const cleaned = s.replace(/3\.\s*/g, '').replace(/ประกันสังคม/g, '').replace(/[:\-()]/g, '').trim();
-          if (cleaned) ssoHosp = cleaned;
-        }
-      } else if (s.includes('เบิกได้') || s.includes('กรมบัญชีกลาง') || s.includes('ท้องถิ่น') || s.includes('รัฐวิสาหกิจ') || s.includes('ข้าราชการ') || s.includes('อปท')) {
-        isGov = true;
-        if (s.includes('กรมบัญชีกลาง') || s.includes('ข้าราชการ')) isGovCentral = true;
-        else if (s.includes('ท้องถิ่น') || s.includes('อปท')) isGovLocal = true;
-        else if (s.includes('รัฐวิสาหกิจ')) isGovState = true;
-      } else if (!s || s.includes('บัตรทอง') || lower.includes('uc') || s.includes('30')) {
-        isUc = true;
+        ssoHosp = m && m[1] ? m[1].trim() : s.replace(/ประกันสังคม/g, '').replace(/[:\-()]/g, '').trim();
       }
+      const isUc = !isGov && !isSso;
       return { isUc, isGov, isGovCentral, isGovLocal, isGovState, isSso, ssoHosp };
+    }
+
+    function cleanShortAddress(rawAddr, rawRoad, rawComm) {
+      let base = (rawAddr && rawAddr !== '-') ? String(rawAddr).trim() : '';
+      // ป้องกันวันที่หลุดมาเป็นบ้านเลขที่
+      if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(base)) base = '';
+      // ตัด ต. อ. จ. รหัสไปรษณีย์ และ ม. ลอยๆ ออก ให้เหลือเฉพาะบ้านเลขที่กับถนน
+      base = base
+        .replace(/\s*(?:ตำบล|ต\.)\s*[^\s]+/g, '')
+        .replace(/\s*(?:อำเภอ|อ\.)\s*[^\s]+/g, '')
+        .replace(/\s*(?:จังหวัด|จ\.)\s*[^\s]+/g, '')
+        .replace(/\s*\b65\d{3}\b/g, '')
+        .replace(/\s+ม\.(?=\s|$)/g, '')
+        .replace(/(?:ถ\.|ถนน)\s*(?:ถ\.|ถนน)\s*/g, 'ถ.')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      let roadClean = (rawRoad && rawRoad !== '-') ? String(rawRoad).trim() : '';
+      roadClean = roadClean.replace(/^(?:ถ\.|ถนน)\s*(?:ถ\.|ถนน)?\s*/g, '').trim();
+
+      const normBase = base.replace(/นารถ/g, 'นาถ');
+      const normRoad = roadClean.replace(/นารถ/g, 'นาถ');
+      const hasRoadAlready = !roadClean || normBase.includes(normRoad) || normBase.includes('ถ.') || normBase.includes('ถนน');
+      const roadPart = !hasRoadAlready ? ` ถ.${roadClean}` : '';
+
+      const commClean = (rawComm && rawComm !== 'ยังไม่ระบุชุมชน (TB)') ? String(rawComm).trim() : '';
+      const normComm = commClean.replace(/นารถ/g, 'นาถ');
+      const commPart = (commClean && !normBase.includes(normComm)) ? ` ชุมชน${commClean}` : '';
+
+      return {
+        shortAddrWithRoad: (base + roadPart).replace(/(?:ถ\.|ถนน)\s*(?:ถ\.|ถนน)\s*/g, 'ถ.').trim(),
+        fullHepAddr: (base + roadPart + commPart).replace(/(?:ถ\.|ถนน)\s*(?:ถ\.|ถนน)\s*/g, 'ถ.').trim(),
+        cleanRoad: roadClean
+      };
     }
 
     function buildXrayFormHtml(r, idx) {
       const m = parsePatientMeta(r);
       const rf = parseRightsFlags(r[I.RIGHTS]);
+      const addrObj = cleanShortAddress(r[I.ADDR], r[I.ROAD], r[I.COMM]);
+      const houseShow = addrObj.shortAddrWithRoad ? addrObj.shortAddrWithRoad.split(/\s+/)[0] : '';
       const unitName = document.getElementById('printUnitName').value || 'ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4';
       const rawRisk = String(r[I.TB_RISK] || '').trim();
       const isOsmRisk = rawRisk.includes('อสม') || String(r[I.NOTE] || '').includes('อสม');
@@ -2913,8 +2942,8 @@
                     ${renderMiniChk(rf.isSso)} 3. ประกันสังคม รพ.<span class="dotted-line" style="min-width:95px;">${esc(rf.ssoHosp)}</span>
                   </div>
                   <div>
-                    <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:60px;">${esc(m.houseNo)}</span>
-                    &nbsp;ถนน <span class="dotted-line" style="min-width:110px;">${esc(r[I.ROAD] && r[I.ROAD] !== '-' ? r[I.ROAD] : '')}</span>
+                    <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:60px;">${esc(houseShow)}</span>
+                    &nbsp;ถนน <span class="dotted-line" style="min-width:110px;">${esc(addrObj.cleanRoad)}</span>
                     &nbsp;ชุมชน <span class="dotted-line" style="min-width:125px;">${esc(r[I.COMM])}</span>
                     &nbsp;<b>อาชีพ</b> <span class="dotted-line" style="min-width:75px;"></span>
                   </div>
@@ -2982,16 +3011,8 @@
       const staffSelected = document.getElementById('printStaffSelect').value;
       const rawRisk = String(r[I.TB_RISK] || '').trim();
       const risk = (rawRisk && rawRisk !== '-' && !/^\d+$/.test(rawRisk) && !rawRisk.includes('อสม') && !rawRisk.includes('กลุ่มเสี่ยง X-ray')) ? rawRisk : '';
-      const baseAddr = (r[I.ADDR] && r[I.ADDR] !== '-') ? String(r[I.ADDR]).trim() : '';
-      const normAddr = baseAddr.replace(/นารถ/g, 'นาถ');
-      const roadClean = (r[I.ROAD] && r[I.ROAD] !== '-') ? String(r[I.ROAD]).trim() : '';
-      const normRoad = roadClean.replace(/นารถ/g, 'นาถ');
-      const hasRoadAlready = !roadClean || normAddr.includes(normRoad) || normAddr.includes('ถ.') || normAddr.includes('ถนน');
-      const roadPart = !hasRoadAlready ? ` ถ.${roadClean}` : '';
-      const commClean = (r[I.COMM] && r[I.COMM] !== 'ยังไม่ระบุชุมชน (TB)') ? String(r[I.COMM]).trim() : '';
-      const normComm = commClean.replace(/นารถ/g, 'นาถ');
-      const commPart = (commClean && !normAddr.includes(normComm)) ? ` ชุมชน${commClean}` : '';
-      const fullHepAddr = (baseAddr + roadPart + commPart).trim();
+      const addrObj = cleanShortAddress(r[I.ADDR], r[I.ROAD], r[I.COMM]);
+      const fullHepAddr = addrObj.fullHepAddr;
       const phoneHep = (r[I.PHONE] && r[I.PHONE] !== '-') ? r[I.PHONE] : '';
 
       return `
@@ -3127,11 +3148,13 @@
                 if (hasTB(r)) eligText.push(`<b>TB</b> (${esc(r[I.TB_RISK])})`);
                 if (hasHep(r)) eligText.push(esc(r[I.HEP_SUM].replace('ตับ B (Success) + ตับ C (Warning)', 'ตับ B+C')));
                 const phonePart = (r[I.PHONE] && r[I.PHONE] !== '-') ? ` <span style="white-space:nowrap;">(โทร.${esc(r[I.PHONE])})</span>` : '';
+                const addrRoster = cleanShortAddress(r[I.ADDR], r[I.ROAD], r[I.COMM]).shortAddrWithRoad || '-';
+                const ageShort = String(r[I.AGE] || '').replace(/\s*\([^)]*\)/g, '').trim() || '-';
                 return `
                   <tr>
                     <td class="border border-black px-1 py-0.5 text-center font-bold">${idx + 1}</td>
-                    <td class="border border-black px-1.5 py-0.5"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(r[I.AGE])})</span></td>
-                    <td class="border border-black px-1.5 py-0.5">${esc(r[I.ADDR])}${phonePart}</td>
+                    <td class="border border-black px-1.5 py-0.5"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(ageShort)})</span></td>
+                    <td class="border border-black px-1.5 py-0.5">${esc(addrRoster)}${phonePart}</td>
                     <td class="border border-black px-1.5 py-0.5">${esc(r[I.OSM] || '-')}</td>
                     <td class="border border-black px-1.5 py-0.5">${eligText.join(' + ')}</td>
                     <td class="border border-black px-1.5 py-0.5 whitespace-nowrap">
