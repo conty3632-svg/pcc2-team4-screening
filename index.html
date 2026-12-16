@@ -2870,6 +2870,7 @@
       const addrObj = cleanShortAddress(r[I.ADDR], r[I.ROAD], r[I.COMM]);
       const houseShow = addrObj.shortAddrWithRoad ? addrObj.shortAddrWithRoad.split(/\s+/)[0] : '';
       const unitName = document.getElementById('printUnitName').value || 'ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4';
+      const cleanPatientName = String(r[I.NAME] || '').replace(/\s*\(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\)\s*$/g, '').trim();
       const rawRisk = String(r[I.TB_RISK] || '').trim();
       const isOsmRisk = rawRisk.includes('อสม') || String(r[I.NOTE] || '').includes('อสม');
       // กรองไม่ให้เลขลำดับเพียวๆ หรือคำว่า "อสม." / "กลุ่มเสี่ยง X-ray ปี 69" ไปโผล่ในช่องโรคประจำตัว
@@ -2926,7 +2927,7 @@
                 <td colspan="2" style="background:#f8fafc; line-height:1.65; padding:6px 8px;">
                   <div style="font-weight:bold; font-size:15px; margin-bottom:2px;">กลุ่มงานรังสีวิทยา โรงพยาบาลพุทธชินราช พิษณุโลก</div>
                   <div>
-                    <b>ชื่อ - นามสกุล</b> <span class="dotted-line" style="min-width:225px;">${esc(r[I.NAME])}</span>
+                    <b>ชื่อ - นามสกุล</b> <span class="dotted-line" style="min-width:225px;">${esc(cleanPatientName)}</span>
                     &nbsp;&nbsp;<b>อายุ</b> <span class="dotted-line" style="min-width:45px; text-align:center;">${m.ageNum || '....'}</span> ปี
                     &nbsp;&nbsp;<b>HN</b> <span class="dotted-line" style="min-width:85px;">${esc(hnShow)}</span>
                   </div>
