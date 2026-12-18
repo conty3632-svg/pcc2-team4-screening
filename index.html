@@ -3145,7 +3145,7 @@
       const comm = document.getElementById('printCommunity').value;
       const unitName = document.getElementById('printUnitName').value;
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน' : 'ชุมชน ' + comm;
-      const ROWS_PER_PAGE = 26;
+      const ROWS_PER_PAGE = 32;
       const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
       const pagesHtml = [];
 
@@ -3166,12 +3166,12 @@
             <table class="roster-table compact-roster w-full text-xs border-collapse text-black leading-tight">
               <thead>
                 <tr class="bg-slate-100">
-                  <th class="border border-black px-1 py-1 text-center align-middle w-8">ที่</th>
-                  <th class="border border-black px-1.5 py-1 text-center align-middle">ชื่อ - นามสกุล (อายุ)</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle w-7">ที่</th>
+                  <th class="border border-black px-1.5 py-1 text-center align-middle whitespace-nowrap">ชื่อ - นามสกุล (อายุ)</th>
                   <th class="border border-black px-1.5 py-1 text-center align-middle">ที่อยู่ / เบอร์โทร</th>
-                  <th class="border border-black px-1.5 py-1 text-center align-middle w-32">อสม.ผู้ดูแล</th>
-                  <th class="border border-black px-1.5 py-1 text-center align-middle w-40">สิทธิคัดกรองที่ได้</th>
-                  <th class="border border-black px-1.5 py-1 text-center align-middle w-52">ผลการแจ้งนัด (อสม. ติ๊ก ✔)</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle w-24">อสม.ผู้ดูแล</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle w-28">สิทธิคัดกรอง</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle w-28">ผลการแจ้งนัด</th>
                 </tr>
               </thead>
               <tbody>
@@ -3179,18 +3179,19 @@
                   const eligText = [];
                   if (hasTB(r)) eligText.push(`<b>TB</b> (${esc(r[I.TB_RISK])})`);
                   if (hasHep(r)) eligText.push(esc(r[I.HEP_SUM].replace('ตับ B (Success) + ตับ C (Warning)', 'ตับ B+C')));
-                  const phonePart = (r[I.PHONE] && r[I.PHONE] !== '-') ? ` <span style="white-space:nowrap;">(โทร.${esc(r[I.PHONE])})</span>` : '';
+                  const phonePart = (r[I.PHONE] && r[I.PHONE] !== '-') ? ` <span style="white-space:nowrap;">(${esc(r[I.PHONE])})</span>` : '';
                   const addrRoster = cleanShortAddress(r[I.ADDR], r[I.ROAD], r[I.COMM]).shortAddrWithRoad || '-';
                   const ageShort = String(r[I.AGE] || '').replace(/\s*\([^)]*\)/g, '').trim() || '-';
                   return `
                     <tr>
                       <td class="border border-black px-1 py-0.5 text-center font-bold">${startIdx + idx + 1}</td>
-                      <td class="border border-black px-1.5 py-0.5"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(ageShort)})</span></td>
+                      <td class="border border-black px-1.5 py-0.5 whitespace-nowrap"><b>${esc(r[I.NAME])}</b> <span class="text-[10.5px]">(${esc(ageShort)})</span></td>
                       <td class="border border-black px-1.5 py-0.5">${esc(addrRoster)}${phonePart}</td>
-                      <td class="border border-black px-1.5 py-0.5">${esc(r[I.OSM] || '-')}</td>
-                      <td class="border border-black px-1.5 py-0.5">${eligText.join(' + ')}</td>
-                      <td class="border border-black px-1.5 py-0.5 whitespace-nowrap">
-                        ${renderMiniChk(false)}แจ้งแล้ว ${renderMiniChk(false)}ฝากญาติ ${renderMiniChk(false)}ไม่อยู่ ${renderMiniChk(false)}ย้าย/นอกเขต
+                      <td class="border border-black px-1 py-0.5">${esc(r[I.OSM] || '-')}</td>
+                      <td class="border border-black px-1 py-0.5">${eligText.join(' + ')}</td>
+                      <td class="border border-black px-1 py-0.5 text-[10px] leading-tight">
+                        <div>${renderMiniChk(false)}แจ้งแล้ว ${renderMiniChk(false)}ฝากญาติ</div>
+                        <div>${renderMiniChk(false)}ไม่อยู่ ${renderMiniChk(false)}ย้าย/นอก</div>
                       </td>
                     </tr>`;
                 }).join('')}
@@ -3208,7 +3209,7 @@
         showToast('⚠️ กรุณาติ๊กเลือกรายชื่ออย่างน้อย 1 คนก่อนดาวน์โหลด');
         return;
       }
-      const isLandscape = currentDocMode === 'roster';
+      const isLandscape = false;
       let content = '';
       if (currentDocMode === 'xray') {
         content = rows.map((r, idx) => buildXrayFormHtml(r, idx) + (idx < rows.length - 1 ? '<br clear="all" style="page-break-before:always">' : '')).join('');
