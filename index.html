@@ -1163,22 +1163,24 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มโรค TB (ตามแบบรายงานอำเภอ 1–10)</label>
-            <input id="admPatRisk" list="tbRiskOptionsList" type="text" placeholder="เลือกหรือพิมพ์กลุ่มเสี่ยง..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-            <datalist id="tbRiskOptionsList">
-              <option value="DM (HbA1c > 7)">(1) เบาหวาน DM (HbA1c > 7 หรือ FBS > 150)</option>
+            <select id="admPatRiskSelect" onchange="onAdmPatRiskChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-xs font-semibold">
+              <option value="-">-- ไม่ระบุ / เลือกกลุ่มเสี่ยง --</option>
+              <option value="DM (HbA1c > 7)">(1) เบาหวาน DM (HbA1c &gt; 7 หรือ FBS &gt; 150)</option>
               <option value="CKD ระยะ 3-5">(2) โรคไตเรื้อรัง CKD ระยะ 3 – 5</option>
-              <option value="ผู้สูงอายุ ≥60 ปี + COPD">(3.1) ผู้สูงอายุ 60 ปีขึ้นไป มีโรคร่วม (COPD)</option>
-              <option value="ผู้สูงอายุ ≥60 ปี + DM">(3.2) ผู้สูงอายุ 60 ปีขึ้นไป มีโรคร่วม (DM)</option>
-              <option value="ผู้สูงอายุ ≥60 ปี + สูบบุหรี่">(3.3) ผู้สูงอายุ 60 ปีขึ้นไป มีโรคร่วม (สูบบุหรี่)</option>
+              <option value="ผู้สูงอายุ ≥60 ปี + COPD">(3.1) ผู้สูงอายุ 60 ปีขึ้นไป + COPD</option>
+              <option value="ผู้สูงอายุ ≥60 ปี + DM">(3.2) ผู้สูงอายุ 60 ปีขึ้นไป + DM</option>
+              <option value="ผู้สูงอายุ ≥60 ปี + สูบบุหรี่">(3.3) ผู้สูงอายุ 60 ปีขึ้นไป + สูบบุหรี่</option>
               <option value="ผู้สัมผัสโรคร่วมบ้าน ปี 67">(4.1) ผู้สัมผัสโรคร่วมบ้าน ปี 67</option>
               <option value="ผู้สัมผัสโรคร่วมบ้าน ปี 68">(4.2) ผู้สัมผัสโรคร่วมบ้าน ปี 68</option>
               <option value="แรงงานต่างด้าว">(5) แรงงานต่างด้าว</option>
-              <option value="ผู้ติดเชื้อ HIV/ผู้ป่วยเอดส์">(6) ผู้ติดเชื้อ HIV/ผู้ป่วยเอดส์</option>
+              <option value="ผู้ติดเชื้อ HIV/ผู้ป่วยเอดส์">(6) ผู้ติดเชื้อ HIV / ผู้ป่วยเอดส์</option>
               <option value="ผู้ป่วยติดเตียง">(7) ผู้ป่วยติดเตียง</option>
               <option value="ผู้ใช้สารเสพติด,ติดสุราเรื้อรัง">(8) ผู้ใช้สารเสพติด, ติดสุราเรื้อรัง</option>
               <option value="บุคลากรทางการแพทย์และสาธารณสุข">(9) บุคลากรทางการแพทย์และสาธารณสุข</option>
               <option value="อสม.">(10) อสม.</option>
-            </datalist>
+              <option value="OTHER">อื่นๆ / ระบุเอง...</option>
+            </select>
+            <input id="admPatRiskCustom" type="text" placeholder="ระบุกลุ่มเสี่ยงเพิ่มเติม เช่น DM + CKD..." class="hidden mt-1.5 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-amber-50/40">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ค่า HbA1c</label>
@@ -4026,6 +4028,40 @@
       return v;
     }
 
+    function onAdmPatRiskChange() {
+      const sel = document.getElementById('admPatRiskSelect');
+      const customInp = document.getElementById('admPatRiskCustom');
+      if (!sel || !customInp) return;
+      customInp.classList.toggle('hidden', sel.value !== 'OTHER');
+    }
+
+    function setAdmPatRiskUI(rawRisk) {
+      const sel = document.getElementById('admPatRiskSelect');
+      const customInp = document.getElementById('admPatRiskCustom');
+      if (!sel || !customInp) return;
+      const s = String(rawRisk || '').trim();
+      customInp.value = '';
+      if (!s || s === '-' || s === 'กลุ่มเสี่ยง X-ray ปี 69') {
+        sel.value = '-';
+      } else if (Array.from(sel.options).some(o => o.value === s)) {
+        sel.value = s;
+      } else {
+        sel.value = 'OTHER';
+        customInp.value = s;
+      }
+      onAdmPatRiskChange();
+    }
+
+    function getAdmPatRiskValue() {
+      const sel = document.getElementById('admPatRiskSelect');
+      const customInp = document.getElementById('admPatRiskCustom');
+      if (!sel) return '-';
+      if (sel.value === 'OTHER') {
+        return (customInp ? customInp.value : '').trim() || '-';
+      }
+      return sel.value || '-';
+    }
+
     function openAdminPatientModal(rowNum) {
       if (!rowNum) {
         document.getElementById('admPatModalTitle').textContent = '➕ เพิ่มรายชื่อผู้ป่วยใหม่';
@@ -4040,7 +4076,7 @@
         document.getElementById('admPatPhone').value = '';
         document.getElementById('admPatAddr').value = '';
         document.getElementById('admPatType').value = 'ทั้ง X-ray ปอด + ตับ B-C';
-        document.getElementById('admPatRisk').value = '';
+        setAdmPatRiskUI('-');
         document.getElementById('admPatA1c').value = '';
       } else {
         const r = allRows.find(x => x[I.ROW] === rowNum);
@@ -4057,7 +4093,7 @@
         document.getElementById('admPatPhone').value = r[I.PHONE] || '';
         document.getElementById('admPatAddr').value = r[I.ADDR] || '';
         document.getElementById('admPatType').value = r[I.TYPE] || 'ทั้ง X-ray ปอด + ตับ B-C';
-        document.getElementById('admPatRisk').value = r[I.TB_RISK] || '';
+        setAdmPatRiskUI(r[I.TB_RISK] || '-');
         document.getElementById('admPatA1c').value = r[I.HBA1C] || '';
       }
       openModal('adminPatientModal');
@@ -4079,7 +4115,7 @@
       const phone = document.getElementById('admPatPhone').value.trim() || '-';
       const addr = document.getElementById('admPatAddr').value.trim() || '-';
       const type = document.getElementById('admPatType').value;
-      const risk = document.getElementById('admPatRisk').value.trim() || '-';
+      const risk = getAdmPatRiskValue();
       const a1c = document.getElementById('admPatA1c').value.trim() || '-';
 
       if (isBackendConnected()) {
