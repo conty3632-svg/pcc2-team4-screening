@@ -3145,7 +3145,7 @@
       const comm = document.getElementById('printCommunity').value;
       const unitName = document.getElementById('printUnitName').value;
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน' : 'ชุมชน ' + comm;
-      const ROWS_PER_PAGE = 28;
+      const ROWS_PER_PAGE = 20;
       const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
       const pagesHtml = [];
 
@@ -3153,33 +3153,33 @@
         const chunk = rows.slice(p * ROWS_PER_PAGE, (p + 1) * ROWS_PER_PAGE);
         const startIdx = p * ROWS_PER_PAGE;
         pagesHtml.push(`
-          <div class="roster-page bg-white p-3 pt-4 rounded-xl shadow-sm border border-slate-200 mb-4">
-            <div class="flex items-start justify-between mb-2 border-b-2 border-black pb-1.5">
+          <div class="roster-page bg-white p-2 pt-3 rounded-xl shadow-sm border border-slate-200 mb-4">
+            <div class="flex items-start justify-between mb-1.5 border-b-2 border-black pb-1">
               <div class="text-left">
-                <h3 class="text-base font-bold text-black leading-tight">ทะเบียนรายชื่อกลุ่มเป้าหมายคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C (สำหรับ อสม. ลงพื้นที่)</h3>
-                <p class="text-xs text-black mt-0.5">${esc(unitName)} • ${esc(commLabel)} • รวมทั้งหมด ${rows.length.toLocaleString()} ราย</p>
+                <h3 class="text-sm font-bold text-black leading-tight">ทะเบียนรายชื่อกลุ่มเป้าหมายคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C (สำหรับ อสม. ลงพื้นที่)</h3>
+                <p class="text-[11px] text-black mt-0.5">${esc(unitName)} • ${esc(commLabel)} • รวมทั้งหมด ${rows.length.toLocaleString()} ราย</p>
               </div>
-              <div class="text-right text-xs font-bold text-black whitespace-nowrap pl-3 pt-0.5">
+              <div class="text-right text-xs font-bold text-black whitespace-nowrap pl-2 pt-0.5">
                 หน้า ${p + 1} / ${totalPages}
               </div>
             </div>
-            <table class="roster-table w-full text-xs border-collapse text-black leading-snug" style="table-layout:fixed;">
+            <table class="roster-table w-full text-[11px] border-collapse text-black leading-tight" style="table-layout:fixed;">
               <colgroup>
                 <col style="width:5%;">
                 <col style="width:27%;">
-                <col style="width:21%;">
-                <col style="width:12%;">
+                <col style="width:22%;">
+                <col style="width:11%;">
                 <col style="width:14%;">
                 <col style="width:21%;">
               </colgroup>
               <thead>
                 <tr class="bg-slate-100">
-                  <th class="border border-black px-1 py-1.5 text-center align-middle">ที่</th>
-                  <th class="border border-black px-1.5 py-1.5 text-center align-middle">ชื่อ - นามสกุล (อายุ)</th>
-                  <th class="border border-black px-1.5 py-1.5 text-center align-middle">ที่อยู่ / เบอร์โทร</th>
-                  <th class="border border-black px-1 py-1.5 text-center align-middle">อสม.ผู้ดูแล</th>
-                  <th class="border border-black px-1 py-1.5 text-center align-middle">สิทธิคัดกรอง</th>
-                  <th class="border border-black px-1.5 py-1.5 text-center align-middle">ผลการแจ้งนัด (อสม. ติ๊ก ✔)</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle">ที่</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle">ชื่อ - นามสกุล (อายุ)</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle">ที่อยู่ / เบอร์โทร</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle">อสม.ผู้ดูแล</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle">สิทธิคัดกรอง</th>
+                  <th class="border border-black px-1 py-1 text-center align-middle">ผลการแจ้งนัด (อสม. ติ๊ก ✔)</th>
                 </tr>
               </thead>
               <tbody>
@@ -3193,11 +3193,11 @@
                   return `
                     <tr>
                       <td class="border border-black px-1 py-0.5 text-center font-bold">${startIdx + idx + 1}</td>
-                      <td class="border border-black px-1.5 py-0.5 whitespace-nowrap overflow-hidden"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(ageShort)})</span></td>
-                      <td class="border border-black px-1.5 py-0.5">${esc(addrRoster)}${phonePart}</td>
-                      <td class="border border-black px-1 py-0.5">${esc(r[I.OSM] || '-')}</td>
-                      <td class="border border-black px-1 py-0.5">${eligText.join(' + ')}</td>
-                      <td class="border border-black px-1.5 py-0.5 text-[11px] leading-snug">
+                      <td class="border border-black px-1 py-0.5 break-words"><b>${esc(r[I.NAME])}</b> <span class="text-[10px]">(${esc(ageShort)})</span></td>
+                      <td class="border border-black px-1 py-0.5 break-words">${esc(addrRoster)}${phonePart}</td>
+                      <td class="border border-black px-1 py-0.5 break-words">${esc(r[I.OSM] || '-')}</td>
+                      <td class="border border-black px-1 py-0.5 break-words">${eligText.join(' + ')}</td>
+                      <td class="border border-black px-1 py-0.5 text-[10px] leading-snug">
                         <div>${renderMiniChk(false)} แจ้งแล้ว &nbsp; ${renderMiniChk(false)} ฝากญาติ</div>
                         <div>${renderMiniChk(false)} ไม่อยู่ &nbsp;&nbsp;&nbsp; ${renderMiniChk(false)} ย้าย/นอกเขต</div>
                       </td>
