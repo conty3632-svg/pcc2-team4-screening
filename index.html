@@ -3145,7 +3145,7 @@
       const comm = document.getElementById('printCommunity').value;
       const unitName = document.getElementById('printUnitName').value;
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน' : 'ชุมชน ' + comm;
-      const ROWS_PER_PAGE = 20;
+      const ROWS_PER_PAGE = 16;
       const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
       const pagesHtml = [];
 
