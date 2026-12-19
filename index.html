@@ -3145,7 +3145,7 @@
       const comm = document.getElementById('printCommunity').value;
       const unitName = document.getElementById('printUnitName').value;
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน' : 'ชุมชน ' + comm;
-      const ROWS_PER_PAGE = 22;
+      const ROWS_PER_PAGE = 28;
       const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
       const pagesHtml = [];
 
@@ -3166,9 +3166,9 @@
             <table class="roster-table w-full text-xs border-collapse text-black leading-snug" style="table-layout:fixed;">
               <colgroup>
                 <col style="width:5%;">
-                <col style="width:24%;">
-                <col style="width:23%;">
-                <col style="width:13%;">
+                <col style="width:27%;">
+                <col style="width:21%;">
+                <col style="width:12%;">
                 <col style="width:14%;">
                 <col style="width:21%;">
               </colgroup>
@@ -3192,12 +3192,12 @@
                   const ageShort = String(r[I.AGE] || '').replace(/\s*\([^)]*\)/g, '').trim() || '-';
                   return `
                     <tr>
-                      <td class="border border-black px-1 py-1 text-center font-bold">${startIdx + idx + 1}</td>
-                      <td class="border border-black px-1.5 py-1 whitespace-nowrap overflow-hidden"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(ageShort)})</span></td>
-                      <td class="border border-black px-1.5 py-1">${esc(addrRoster)}${phonePart}</td>
-                      <td class="border border-black px-1 py-1">${esc(r[I.OSM] || '-')}</td>
-                      <td class="border border-black px-1 py-1">${eligText.join(' + ')}</td>
-                      <td class="border border-black px-1.5 py-1 text-[11px] leading-relaxed">
+                      <td class="border border-black px-1 py-0.5 text-center font-bold">${startIdx + idx + 1}</td>
+                      <td class="border border-black px-1.5 py-0.5 whitespace-nowrap overflow-hidden"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(ageShort)})</span></td>
+                      <td class="border border-black px-1.5 py-0.5">${esc(addrRoster)}${phonePart}</td>
+                      <td class="border border-black px-1 py-0.5">${esc(r[I.OSM] || '-')}</td>
+                      <td class="border border-black px-1 py-0.5">${eligText.join(' + ')}</td>
+                      <td class="border border-black px-1.5 py-0.5 text-[11px] leading-snug">
                         <div>${renderMiniChk(false)} แจ้งแล้ว &nbsp; ${renderMiniChk(false)} ฝากญาติ</div>
                         <div>${renderMiniChk(false)} ไม่อยู่ &nbsp;&nbsp;&nbsp; ${renderMiniChk(false)} ย้าย/นอกเขต</div>
                       </td>
