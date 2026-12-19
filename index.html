@@ -499,7 +499,7 @@
           <div class="flex flex-wrap gap-2">
             <button id="doc-btn-xray" onclick="setDocMode('xray')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-white shadow-sm cursor-pointer">🫁 แบบฟอร์มส่ง X-ray ปอด (TB)</button>
             <button id="doc-btn-hep" onclick="setDocMode('hep')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🩸 แบบคัดกรองไวรัสตับ B-C</button>
-            <button id="doc-btn-roster" onclick="setDocMode('roster')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📋 ใบรายชื่อแจก อสม. (แนวนอน)</button>
+            <button id="doc-btn-roster" onclick="setDocMode('roster')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">📋 ใบรายชื่อแจก อสม. (แนวตั้ง)</button>
             <button onclick="pullOsmForXrayPrint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">🤝 ดึงรายชื่อ อสม. ทั้งชุมชน (พิมพ์ใบ X-ray ทันที)</button>
           </div>
 
@@ -3145,7 +3145,7 @@
       const comm = document.getElementById('printCommunity').value;
       const unitName = document.getElementById('printUnitName').value;
       const commLabel = comm === 'ALL' ? 'ทุกชุมชน' : 'ชุมชน ' + comm;
-      const ROWS_PER_PAGE = 32;
+      const ROWS_PER_PAGE = 22;
       const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
       const pagesHtml = [];
 
@@ -3153,25 +3153,33 @@
         const chunk = rows.slice(p * ROWS_PER_PAGE, (p + 1) * ROWS_PER_PAGE);
         const startIdx = p * ROWS_PER_PAGE;
         pagesHtml.push(`
-          <div class="roster-page bg-white p-3 rounded-xl shadow-sm border border-slate-200 mb-4">
-            <div class="flex items-start justify-between mb-1.5 border-b border-slate-300 pb-1">
+          <div class="roster-page bg-white p-3 pt-4 rounded-xl shadow-sm border border-slate-200 mb-4">
+            <div class="flex items-start justify-between mb-2 border-b-2 border-black pb-1.5">
               <div class="text-left">
-                <h3 class="text-sm sm:text-base font-bold text-black leading-tight">ทะเบียนรายชื่อกลุ่มเป้าหมายคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C (สำหรับ อสม. ลงพื้นที่)</h3>
-                <p class="text-[11px] sm:text-xs text-black">${esc(unitName)} • ${esc(commLabel)} • รวมทั้งหมด ${rows.length.toLocaleString()} ราย</p>
+                <h3 class="text-base font-bold text-black leading-tight">ทะเบียนรายชื่อกลุ่มเป้าหมายคัดกรอง X-ray ปอด และไวรัสตับอักเสบ B-C (สำหรับ อสม. ลงพื้นที่)</h3>
+                <p class="text-xs text-black mt-0.5">${esc(unitName)} • ${esc(commLabel)} • รวมทั้งหมด ${rows.length.toLocaleString()} ราย</p>
               </div>
-              <div class="text-right text-xs font-bold text-black whitespace-nowrap pl-2">
+              <div class="text-right text-xs font-bold text-black whitespace-nowrap pl-3 pt-0.5">
                 หน้า ${p + 1} / ${totalPages}
               </div>
             </div>
-            <table class="roster-table compact-roster w-full text-xs border-collapse text-black leading-tight">
+            <table class="roster-table w-full text-xs border-collapse text-black leading-snug" style="table-layout:fixed;">
+              <colgroup>
+                <col style="width:5%;">
+                <col style="width:24%;">
+                <col style="width:23%;">
+                <col style="width:13%;">
+                <col style="width:14%;">
+                <col style="width:21%;">
+              </colgroup>
               <thead>
                 <tr class="bg-slate-100">
-                  <th class="border border-black px-1 py-1 text-center align-middle w-7">ที่</th>
-                  <th class="border border-black px-1.5 py-1 text-center align-middle whitespace-nowrap">ชื่อ - นามสกุล (อายุ)</th>
-                  <th class="border border-black px-1.5 py-1 text-center align-middle">ที่อยู่ / เบอร์โทร</th>
-                  <th class="border border-black px-1 py-1 text-center align-middle w-24">อสม.ผู้ดูแล</th>
-                  <th class="border border-black px-1 py-1 text-center align-middle w-28">สิทธิคัดกรอง</th>
-                  <th class="border border-black px-1 py-1 text-center align-middle w-28">ผลการแจ้งนัด</th>
+                  <th class="border border-black px-1 py-1.5 text-center align-middle">ที่</th>
+                  <th class="border border-black px-1.5 py-1.5 text-center align-middle">ชื่อ - นามสกุล (อายุ)</th>
+                  <th class="border border-black px-1.5 py-1.5 text-center align-middle">ที่อยู่ / เบอร์โทร</th>
+                  <th class="border border-black px-1 py-1.5 text-center align-middle">อสม.ผู้ดูแล</th>
+                  <th class="border border-black px-1 py-1.5 text-center align-middle">สิทธิคัดกรอง</th>
+                  <th class="border border-black px-1.5 py-1.5 text-center align-middle">ผลการแจ้งนัด (อสม. ติ๊ก ✔)</th>
                 </tr>
               </thead>
               <tbody>
@@ -3184,14 +3192,14 @@
                   const ageShort = String(r[I.AGE] || '').replace(/\s*\([^)]*\)/g, '').trim() || '-';
                   return `
                     <tr>
-                      <td class="border border-black px-1 py-0.5 text-center font-bold">${startIdx + idx + 1}</td>
-                      <td class="border border-black px-1.5 py-0.5 whitespace-nowrap"><b>${esc(r[I.NAME])}</b> <span class="text-[10.5px]">(${esc(ageShort)})</span></td>
-                      <td class="border border-black px-1.5 py-0.5">${esc(addrRoster)}${phonePart}</td>
-                      <td class="border border-black px-1 py-0.5">${esc(r[I.OSM] || '-')}</td>
-                      <td class="border border-black px-1 py-0.5">${eligText.join(' + ')}</td>
-                      <td class="border border-black px-1 py-0.5 text-[10px] leading-tight">
-                        <div>${renderMiniChk(false)}แจ้งแล้ว ${renderMiniChk(false)}ฝากญาติ</div>
-                        <div>${renderMiniChk(false)}ไม่อยู่ ${renderMiniChk(false)}ย้าย/นอก</div>
+                      <td class="border border-black px-1 py-1 text-center font-bold">${startIdx + idx + 1}</td>
+                      <td class="border border-black px-1.5 py-1 whitespace-nowrap overflow-hidden"><b>${esc(r[I.NAME])}</b> <span class="text-[11px]">(${esc(ageShort)})</span></td>
+                      <td class="border border-black px-1.5 py-1">${esc(addrRoster)}${phonePart}</td>
+                      <td class="border border-black px-1 py-1">${esc(r[I.OSM] || '-')}</td>
+                      <td class="border border-black px-1 py-1">${eligText.join(' + ')}</td>
+                      <td class="border border-black px-1.5 py-1 text-[11px] leading-relaxed">
+                        <div>${renderMiniChk(false)} แจ้งแล้ว &nbsp; ${renderMiniChk(false)} ฝากญาติ</div>
+                        <div>${renderMiniChk(false)} ไม่อยู่ &nbsp;&nbsp;&nbsp; ${renderMiniChk(false)} ย้าย/นอกเขต</div>
                       </td>
                     </tr>`;
                 }).join('')}
