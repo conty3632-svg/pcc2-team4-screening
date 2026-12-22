@@ -531,10 +531,12 @@
               <input id="printUnitName" oninput="refreshActivePreview()" type="text" value="ศูนย์สุขภาพเมือง พิษณุโลก คลินิกหมอครอบครัว PCC 2 ทีม 4" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">วันที่นัดคัดกรองบนแบบฟอร์ม (วว/ดด/ปปปป)</label>
+              <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">วันที่นัดคัดกรองบนแบบฟอร์ม (เว้นว่างได้)</label>
               <div class="relative flex items-center">
-                <input id="printApptDateDisplay" type="text" placeholder="วว/ดด/ปปปป (พ.ศ.)" oninput="syncThaiDateTextToIso('printApptDateDisplay', 'printApptDateInput', true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-10 text-sm font-medium bg-white">
+                <input id="printApptDateDisplay" type="text" placeholder="เว้นว่าง หรือ วว/ดด/ปปปป" oninput="syncThaiDateTextToIso('printApptDateDisplay', 'printApptDateInput', true)" class="w-full border border-slate-300 rounded-xl px-3 py-2 pr-16 text-sm font-medium bg-white">
                 <input id="printApptDateInput" type="date" onchange="syncIsoDateToThaiDisplay('printApptDateInput', 'printApptDateDisplay', true)" class="sr-only" tabindex="-1">
+                <button type="button" onclick="clearPrintApptDate()" title="ล้างวันที่ (ไม่ต้องแสดงวันที่)" class="absolute right-9 text-rose-500 hover:text-rose-700 text-sm font-bold cursor-pointer">✕</button>
                 <button type="button" onclick="openNativeDatePicker('printApptDateInput')" title="เลือกวันที่จากปฏิทิน" class="absolute right-2.5 text-slate-600 hover:text-teal-700 text-base cursor-pointer">📅</button>
               </div>
             </div>
@@ -2793,15 +2795,43 @@
       return s;
     }
 
+    function clearPrintApptDate() {
+      const disp = document.getElementById('printApptDateDisplay');
+      const iso = document.getElementById('printApptDateInput');
+      if (disp) disp.value = '';
+      if (iso) iso.value = '';
+      refreshActivePreview();
+    }
+
     function parsePatientMeta(r) {
       const name = r[I.NAME] || '';
       const isMale = name.startsWith('นาย') || name.startsWith('ด.ช.') || name.startsWith('ร.ต.') || name.startsWith('พ.ท.') || name.startsWith('ด.ต.');
       const isFemale = name.startsWith('นาง') || name.startsWith('น.ส.') || name.startsWith('ด.ญ.');
-      const ageMatch = String(r[I.AGE] || '').match(/(\d+)/);
-      const ageNum = ageMatch ? parseInt(ageMatch[1], 10) : 0;
-      const dobMatch = String(r[I.AGE] || '').match(/\(([^)]+)\)/);
-      const rawDob = dobMatch ? dobMatch[1] : '';
-      const dobStr = formatBirthDateDDMMYYYY(rawDob);
+      const rawAgeStr = String(r[I.AGE] || '').trim();
+      let ageNum = 0;
+      let dobStr = '';
+
+      // ตรวจจับกรณีเก็บเป็นเลขวันเกิด 8 หลัก YYYYMMDD (เช่น 19890312)
+      const ymdMatch = rawAgeStr.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (ymdMatch) {
+        let bYear = parseInt(ymdMatch[1], 10);
+        const bMonth = parseInt(ymdMatch[2], 10);
+        const bDay = parseInt(ymdMatch[3], 10);
+        const ceYear = bYear > 2200 ? bYear - 543 : bYear;
+        const beYear = bYear > 2200 ? bYear : bYear + 543;
+        dobStr = `${String(bDay).padStart(2, '0')}/${String(bMonth).padStart(2, '0')}/${beYear}`;
+        const today = new Date();
+        ageNum = today.getFullYear() - ceYear;
+        const mDiff = (today.getMonth() + 1) - bMonth;
+        if (mDiff < 0 || (mDiff === 0 && today.getDate() < bDay)) ageNum--;
+      } else {
+        const ageMatch = rawAgeStr.match(/(\d+)/);
+        ageNum = ageMatch ? parseInt(ageMatch[1], 10) : 0;
+        const dobMatch = rawAgeStr.match(/\(([^)]+)\)/);
+        const rawDob = dobMatch ? dobMatch[1] : '';
+        dobStr = formatBirthDateDDMMYYYY(rawDob);
+      }
+
       let bornBefore2535 = ageNum >= 35;
       const yearMatch = dobStr.match(/(\d{4})/);
       if (yearMatch) {
@@ -2811,7 +2841,10 @@
       }
       const addrStr = String(r[I.ADDR] || '').trim();
       const houseNo = addrStr && addrStr !== '-' ? addrStr.split(/\s+/)[0] : '';
-      const rawAppt = (document.getElementById('printApptDateInput') && document.getElementById('printApptDateInput').value) || r[I.APPT_DATE] || '';
+
+      // ใช้วันที่จากช่องพิมพ์เท่านั้น (ถ้าล้างค่าเป็นว่าง ให้ไม่แสดงวันที่เลย)
+      const printDateEl = document.getElementById('printApptDateInput');
+      const rawAppt = printDateEl ? (printDateEl.value || '').trim() : '';
       let apptThai = '';
       if (rawAppt) {
         const parts = rawAppt.split('-');
@@ -2956,10 +2989,11 @@
                     &nbsp;&nbsp;<b>เบอร์โทร.</b> <span class="dotted-line" style="min-width:105px;">${esc(phoneShow)}</span>
                   </div>
                   <div style="font-size:13px; line-height:1.65; margin:2px 0;">
+                    <div style="font-size:13px; line-height:1.65; margin:2px 0;">
                     <b>สิทธิการรักษา:</b>
-                    ${renderMiniChk(rf.isUc)} 1. บัตรทอง &nbsp;
-                    ${renderMiniChk(rf.isGov)} 2. เบิกได้ (${renderMiniChk(rf.isGovCentral)} กรมบัญชีกลาง ${renderMiniChk(rf.isGovLocal)} ท้องถิ่น ${renderMiniChk(rf.isGovState)} รัฐวิสาหกิจ) &nbsp;
-                    ${renderMiniChk(rf.isSso)} 3. ประกันสังคม รพ.<span class="dotted-line" style="min-width:95px;">${esc(rf.ssoHosp)}</span>
+                    ${renderMiniChk(false)} 1. บัตรทอง &nbsp;
+                    ${renderMiniChk(false)} 2. เบิกได้ (${renderMiniChk(false)} กรมบัญชีกลาง ${renderMiniChk(false)} ท้องถิ่น ${renderMiniChk(false)} รัฐวิสาหกิจ) &nbsp;
+                    ${renderMiniChk(false)} 3. ประกันสังคม รพ.<span class="dotted-line" style="min-width:95px;"></span>
                   </div>
                   <div>
                     <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:60px;">${esc(houseShow)}</span>
@@ -3072,7 +3106,7 @@
                 สถานภาพสมรส &nbsp;&nbsp; ${renderBigChk(false)} 1. โสด &nbsp; ${renderBigChk(false)} 2. สมรส &nbsp; ${renderBigChk(false)} 3. หม้าย &nbsp; ${renderBigChk(false)} 4. หย่า &nbsp; ${renderBigChk(false)} 5. อื่นๆ ระบุ ................
               </div>
               <div>
-                โรคประจำตัว &nbsp;&nbsp; ${renderBigChk(!risk)} 1. ไม่มี &nbsp;&nbsp;&nbsp; ${renderBigChk(!!risk)} 2. มี ระบุ <span class="dotted-line" style="min-width:280px;">${esc(risk)}</span>
+                โรคประจำตัว &nbsp;&nbsp; ${renderBigChk(false)} 1. ไม่มี &nbsp;&nbsp;&nbsp; ${renderBigChk(!!risk)} 2. มี ระบุ <span class="dotted-line" style="min-width:280px;">${esc(risk)}</span>ed-line" style="min-width:280px;">${esc(risk)}</span>
               </div>
             </div>
 
@@ -3113,21 +3147,21 @@
               </thead>
               <tbody>
                 <tr>
-                  <td style="line-height:1.8; padding:8px 10px;">
+                  <td style="line-height:1.7; padding:8px 10px; font-size:13.5px;">
                     1. ตรวจไวรัสตับอักเสบ บี (HBsAg Rapid Test)<br>
                     &nbsp;&nbsp;&nbsp;${renderBigChk(false)} Negative (ผลลบ) &nbsp;&nbsp; ${renderBigChk(false)} Positive (ผลบวก)<br>
                     2. นัดตรวจยืนยัน กรณีผล HBsAg Rapid Test ผล Positive<br>
-                    &nbsp;&nbsp;&nbsp;ที่ รพ.สต. วันที่ .................................................<br>
-                    3. ผลตรวจ HBsAg ยืนยัน Positive นัดพบแพทย์ประจำ รพ.สต.<br>
-                    &nbsp;&nbsp;&nbsp;วันที่ .............................................................
+                    &nbsp;&nbsp;&nbsp;ที่ <b>ศูนย์สุขภาพเมือง พิษณุโลก</b> วันที่ ............................<br>
+                    3. ผลตรวจ HBsAg ยืนยัน Positive นัดพบแพทย์<br>
+                    &nbsp;&nbsp;&nbsp;ประจำศูนย์สุขภาพเมือง พิษณุโลก วันที่ .........................
                   </td>
-                  <td style="line-height:1.8; padding:8px 10px;">
+                  <td style="line-height:1.7; padding:8px 10px; font-size:13.5px;">
                     1. ตรวจไวรัสตับอักเสบ ซี (Anti-HCV Rapid Test)<br>
                     &nbsp;&nbsp;&nbsp;${renderBigChk(false)} Negative (ผลลบ) &nbsp;&nbsp; ${renderBigChk(false)} Positive (ผลบวก)<br>
                     2. นัดตรวจยืนยัน กรณีผล Anti-HCV Rapid Test ผล Positive<br>
-                    &nbsp;&nbsp;&nbsp;ที่ รพ.สต. วันที่ .................................................<br>
-                    3. ผลตรวจ Anti-HCV ยืนยันผล Positive ส่งพบแพทย์ประจำ รพ.สต.<br>
-                    &nbsp;&nbsp;&nbsp;วันที่ .............................................................
+                    &nbsp;&nbsp;&nbsp;ที่ <b>ศูนย์สุขภาพเมือง พิษณุโลก</b> วันที่ ............................<br>
+                    3. ผลตรวจ Anti-HCV ยืนยันผล Positive ส่งพบแพทย์<br>
+                    &nbsp;&nbsp;&nbsp;ประจำศูนย์สุขภาพเมือง พิษณุโลก วันที่ .........................
                   </td>
                 </tr>
               </tbody>
