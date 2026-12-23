@@ -2078,6 +2078,7 @@
       const hasUnassigned = allRows.some(r => r[I.COMM] === 'ยังไม่ระบุชุมชน (TB)');
       const extraUnassigned = hasUnassigned ? ['ยังไม่ระบุชุมชน (TB)'] : [];
       const commsWithAll = ['ALL', ...TEN_COMMUNITIES, ...extraUnassigned];
+      const reportCommsWithAll = [...commsWithAll, 'ยังไม่ระบุชุมชน'];
       const makeOpts = (arr, allLabel) => arr.map(c =>
         c === 'ALL'
           ? `<option value="ALL">${allLabel}</option>`
@@ -2087,7 +2088,7 @@
       const sets = [
         ['dashCommunity', commsWithAll, `ทุกพื้นที่ (${TEN_COMMUNITIES.length} ชุมชนของทีม 4)`],
         ['osmCommunity', commsWithAll, 'ทุกชุมชนในเขตรับผิดชอบ'],
-        ['printCommunity', commsWithAll, 'ทุกชุมชน (รวมทั้งทีม)'],
+        ['printCommunity', reportCommsWithAll, 'ทุกชุมชน (รวมทั้งทีม)'],
         ['reportCommunity', commsWithAll, 'ทุกชุมชน (รวมทั้งทีม 4)'],
         ['staffCommunity', commsWithAll, 'ทุกชุมชน'],
         ['adminPatientCommFilter', commsWithAll, `ทุกชุมชน (${TEN_COMMUNITIES.length} ชุมชน)`],
