@@ -4302,13 +4302,14 @@ function buildRosterHtml(rows) {
       customInp.value = '';
       const tbWrap = document.getElementById('tbContactNameWrap');
       const tbInp = document.getElementById('pfTbContactName');
+      if (tbInp) tbInp.value = '';
+      if (!s || s === '-' || s === 'กลุ่มเสี่ยง X-ray ปี 69') {
+        sel.value = '-';
       } else if (/ผู้สัมผัสร่วมบ้าน|ผู้สัมผัสโรคร่วมบ้าน/.test(s)) {
         sel.value = 'ผู้สัมผัสร่วมบ้าน';
         const m = s.match(/\(([^)]+)\)/);
         if (tbInp && m && m[1]) tbInp.value = m[1].trim();
-      if (tbInp) tbInp.value = '';
-      if (!s || s === '-' || s === 'กลุ่มเสี่ยง X-ray ปี 69') {
-        sel.value = '-';
+      
       } else if (Array.from(sel.options).some(o => o.value === s)) {
         sel.value = s;
       } else {
