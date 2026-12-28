@@ -3089,8 +3089,15 @@
             (() => {
               const rawR = String(r[I.TB_RISK] || '');
               const isContact = /ผู้สัมผัสร่วมบ้าน|สัมผัสโรค|ผู้สัมผัส/.test(rawR);
-              const mName = rawR.match(/\(([^)]+)\)/);
-              const contactName = (isContact && mName && mName[1]) ? mName[1].trim() : '';
+              let contactName = '';
+              if (isContact) {
+                const mParen = rawR.match(/\(([^)]+)\)/);
+                if (mParen && mParen[1]) {
+                  contactName = mParen[1].trim();
+                } else {
+                  contactName = rawR.replace(/^\(\d+(?:\.\d+)?\)\s*/, '').replace(/ผู้สัมผัสร่วมบ้าน|ผู้สัมผัสโรคร่วมบ้าน|สัมผัสโรค|ผู้สัมผัส|TB|ปี\s*\d+/gi, '').replace(/^[\s:\-\/]+/, '').trim();
+                }
+              }
               return `${renderBigChk(!isContact)} ไม่มี &nbsp;&nbsp; ${renderBigChk(isContact)} มี ระบุชื่อคนป่วยในบ้าน <span class="dotted-line" style="min-width:160px;">${contactName ? '<b>' + esc(contactName) + '</b>' : ''}</span>`;
             })()
           }</td></tr>
