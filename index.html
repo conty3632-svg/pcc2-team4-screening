@@ -1201,8 +1201,8 @@
               <option value="ผู้สูงอายุ ≥60 ปี + COPD">(3.1) ผู้สูงอายุ 60 ปีขึ้นไป + COPD</option>
               <option value="ผู้สูงอายุ ≥60 ปี + DM">(3.2) ผู้สูงอายุ 60 ปีขึ้นไป + DM</option>
               <option value="ผู้สูงอายุ ≥60 ปี + สูบบุหรี่">(3.3) ผู้สูงอายุ 60 ปีขึ้นไป + สูบบุหรี่</option>
-              <option value="ผู้สัมผัสโรคร่วมบ้าน ปี 67">(4.1) ผู้สัมผัสโรคร่วมบ้าน ปี 67</option>
-              <option value="ผู้สัมผัสโรคร่วมบ้าน ปี 68">(4.2) ผู้สัมผัสโรคร่วมบ้าน ปี 68</option>
+             
+             <option value="ผู้สัมผัสร่วมบ้าน">(4) ผู้สัมผัสร่วมบ้าน</option>
               <option value="แรงงานต่างด้าว">(5) แรงงานต่างด้าว</option>
               <option value="ผู้ติดเชื้อ HIV/ผู้ป่วยเอดส์">(6) ผู้ติดเชื้อ HIV / ผู้ป่วยเอดส์</option>
               <option value="ผู้ป่วยติดเตียง">(7) ผู้ป่วยติดเตียง</option>
@@ -1210,7 +1210,11 @@
               <option value="บุคลากรทางการแพทย์และสาธารณสุข">(9) บุคลากรทางการแพทย์และสาธารณสุข</option>
               <option value="อสม.">(10) อสม.</option>
               <option value="OTHER">อื่นๆ / ระบุเอง...</option>
-            </select>
+            </select><div id="tbContactNameWrap" class="hidden mt-2">
+  <label class="block text-xs font-bold text-rose-700 mb-1">ชื่อผู้ป่วยวัณโรคร่วมบ้าน (จะไปแสดงในข้อ 5 ของแบบฟอร์ม A4)</label>
+  <input id="pfTbContactName" type="text" placeholder="ระบุชื่อ-นามสกุล คนป่วยในบ้าน..."
+    class="w-full px-3 py-2 text-sm border border-rose-300 rounded-xl bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-400">
+</div>
             <input id="admPatRiskCustom" type="text" placeholder="ระบุกลุ่มเสี่ยงเพิ่มเติม เช่น DM + CKD..." class="hidden mt-1.5 w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-amber-50/40">
           </div>
           <div>
@@ -3081,7 +3085,15 @@
               <tr><td style="padding:4px 6px;">2. สูบบุหรี่หรือสัมผัสควัน</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังสูบ/สัมผัส ...............................</td></tr>
               <tr><td style="padding:4px 6px;">3. ประวัติวัณโรคปอด</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
               <tr><td style="padding:4px 6px;">4. ประวัติโรคปอดอื่นๆ</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
-              <tr><td style="padding:4px 6px;">5. คนในบ้านหรือคนใกล้ชิดเป็นวัณโรค</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุชื่อคนป่วยในบ้าน <span class="dotted-line" style="min-width:160px;"></span></td></tr>
+              <tr><td style="padding:4px 6px;">5. คนในบ้านหรือคนใกล้ชิดเป็นวัณโรค</td><td style="padding:4px 6px;">${
+            (() => {
+              const rawR = String(r[I.TB_RISK] || '');
+              const isContact = /ผู้สัมผัสร่วมบ้าน|สัมผัสโรค|ผู้สัมผัส/.test(rawR);
+              const mName = rawR.match(/\(([^)]+)\)/);
+              const contactName = (isContact && mName && mName[1]) ? mName[1].trim() : '';
+              return `${renderBigChk(!isContact)} ไม่มี &nbsp;&nbsp; ${renderBigChk(isContact)} มี ระบุชื่อคนป่วยในบ้าน <span class="dotted-line" style="min-width:160px;">${contactName ? '<b>' + esc(contactName) + '</b>' : ''}</span>`;
+            })()
+          }</td></tr>
               <tr><td style="padding:4px 6px;">6. ประวัติโรคประจำตัว</td><td style="padding:4px 6px;">${isActualDisease ? renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(true) + ' มี ระบุ <b>' + esc(rawRisk) + '</b>' : renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(false) + ' มี ระบุ ............................................................'}</td></tr>
               <tr><td style="padding:4px 6px;">7. ประวัติโรคมะเร็ง</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
               <tr><td style="padding:4px 6px;">8. โรคร้ายแรง/มะเร็งในครอบครัว</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
@@ -4278,6 +4290,8 @@ function buildRosterHtml(rows) {
       const customInp = document.getElementById('admPatRiskCustom');
       if (!sel || !customInp) return;
       customInp.classList.toggle('hidden', sel.value !== 'OTHER');
+      const tbWrap = document.getElementById('tbContactNameWrap');
+      if (tbWrap) tbWrap.classList.toggle('hidden', sel.value !== 'ผู้สัมผัสร่วมบ้าน');
     }
 
     function setAdmPatRiskUI(rawRisk) {
@@ -4286,6 +4300,13 @@ function buildRosterHtml(rows) {
       if (!sel || !customInp) return;
       const s = String(rawRisk || '').trim();
       customInp.value = '';
+      const tbWrap = document.getElementById('tbContactNameWrap');
+      const tbInp = document.getElementById('pfTbContactName');
+      } else if (/ผู้สัมผัสร่วมบ้าน|ผู้สัมผัสโรคร่วมบ้าน/.test(s)) {
+        sel.value = 'ผู้สัมผัสร่วมบ้าน';
+        const m = s.match(/\(([^)]+)\)/);
+        if (tbInp && m && m[1]) tbInp.value = m[1].trim();
+      if (tbInp) tbInp.value = '';
       if (!s || s === '-' || s === 'กลุ่มเสี่ยง X-ray ปี 69') {
         sel.value = '-';
       } else if (Array.from(sel.options).some(o => o.value === s)) {
@@ -4303,6 +4324,11 @@ function buildRosterHtml(rows) {
       if (!sel) return '-';
       if (sel.value === 'OTHER') {
         return (customInp ? customInp.value : '').trim() || '-';
+      }
+      if (sel.value === 'ผู้สัมผัสร่วมบ้าน') {
+        const tbInp = document.getElementById('pfTbContactName');
+        const tbName = tbInp ? tbInp.value.trim() : '';
+        return tbName ? `ผู้สัมผัสร่วมบ้าน (${tbName})` : 'ผู้สัมผัสร่วมบ้าน';
       }
       return sel.value || '-';
     }
