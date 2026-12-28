@@ -574,6 +574,18 @@
           </div>
         </div>
 
+        <div class="no-print flex flex-wrap items-center gap-2 mb-3 p-2 bg-slate-100 rounded-lg border border-slate-200">
+      <button id="btnToggleEditPrint" type="button" onclick="togglePrintEditMode()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">
+        ✏️ แก้ไขข้อความก่อนพิมพ์
+      </button>
+      <button type="button" onclick="adjustPrintScale(-0.05)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold hover:bg-slate-50">
+        ลดขนาด (A-)
+      </button>
+      <button type="button" onclick="adjustPrintScale(0.05)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-bold hover:bg-slate-50">
+        เพิ่มขนาด (A+)
+      </button>
+      <span class="text-[11px] text-slate-600">* กดปุ่มแก้ไขเพื่อคลิกแก้ข้อความหรือชื่อคนป่วยในบ้านก่อนสั่งพิมพ์ได้เลย</span>
+    </div>
         <div id="printPreviewArea" class="print-wrapper overflow-x-auto pb-6"></div>
       </section>
 
@@ -1948,7 +1960,23 @@
     function isInArea(r) {
       return r[I.AREA] === 'ในเขตพื้นที่รับผิดชอบ';
     }
+    function isExcludedDmByHba1c(r) {
+      const risk = String(r[I.TB_RISK] || '').toUpperCase();
+      const isDm = risk.includes('DM') || risk.includes('เบาหวาน');
+      if (!isDm) return false;
+      const hasOtherRisk = /COPD|ถุงลม|สัมผัส|TB|HIV|เอดส์|อสม|CKD|ไต|สูบ|เรื้อรัง/i.test(risk);
+      if (hasOtherRisk) return false;
+      const ageStr = (typeof getCleanAge === 'function' ? getCleanAge(r[I.AGE]) : String(r[I.AGE] || '')).replace(/[^\d]/g, '');
+      const ageNum = parseInt(ageStr, 10);
+      if (!isNaN(ageNum) && ageNum >= 60) return false;
+      const a1cRaw = String(r[I.HBA1C] || '').trim();
+      if (!a1cRaw || a1cRaw === '-' || a1cRaw === 'ไม่มี' || a1cRaw === 'null') return true;
+      const a1cNum = parseFloat(a1cRaw.replace(/[^\d.]/g, ''));
+      if (!isNaN(a1cNum) && a1cNum <= 7.0) return true;
+      return false;
+    }
     function hasTB(r) {
+      if (isExcludedDmByHba1c(r)) return false;
       return r[I.TB_ELIG] !== 'ไม่มีสิทธิ' && r[I.TYPE] !== 'เฉพาะ ตับ B-C' && r[I.TYPE] !== 'ใช้สิทธิแล้ว (ครบตลอดชีวิต)' && !String(r[I.TYPE] || '').startsWith('ใช้สิทธิแล้ว');
     }
     function hasHep(r) {
@@ -2752,6 +2780,40 @@
       }
     }
 
+    let isPrintEditMode = false;
+
+    function togglePrintEditMode() {
+      isPrintEditMode = !isPrintEditMode;
+      const area = document.getElementById('printPreviewArea');
+      const btn = document.getElementById('btnToggleEditPrint');
+      if (area) {
+        area.contentEditable = isPrintEditMode ? 'true' : 'false';
+        area.style.outline = isPrintEditMode ? '2px dashed #2563eb' : 'none';
+        area.style.outlineOffset = '4px';
+        area.style.backgroundColor = isPrintEditMode ? '#fffef5' : '';
+      }
+      if (btn) {
+        if (isPrintEditMode) {
+          btn.innerHTML = '✅ เสร็จสิ้นการแก้ไข (ล็อกข้อความ)';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700';
+          if (typeof showToast === 'function') showToast('✏️ คลิกที่ข้อความบนแบบฟอร์มเพื่อแก้ไขก่อนพิมพ์ได้เลยค่ะ');
+        } else {
+          btn.innerHTML = '✏️ แก้ไขข้อความก่อนพิมพ์';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600';
+          if (typeof showToast === 'function') showToast('🔒 ล็อกข้อความพร้อมพิมพ์เรียบร้อยแล้ว');
+        }
+      }
+    }
+
+    function adjustPrintScale(delta) {
+      const area = document.getElementById('printPreviewArea');
+      if (!area) return;
+      const currentZoom = parseFloat(area.dataset.zoom || '1');
+      const nextZoom = Math.min(1.25, Math.max(0.75, +(currentZoom + delta).toFixed(2)));
+      area.dataset.zoom = String(nextZoom);
+      area.style.zoom = nextZoom;
+    }
+
     function formatBirthDateDDMMYYYY(rawStr) {
       const s = String(rawStr || '').trim();
       if (!s) return '';
@@ -2961,7 +3023,7 @@
               </tr>
               <tr>
                 <td colspan="2" style="padding:3px 7px; font-size:12.5px; line-height:1.55;">
-                  ${renderBigChk(false)} 1. ผู้สัมผัสร่วมบ้าน TB ปี ${FISCAL_YEAR - 2}-${FISCAL_YEAR - 1} &nbsp;
+                  ${renderBigChk(false)} 1. ผู้สัมผัสร่วมบ้าน TB &nbsp;
                   ${renderBigChk(false)} 2. ผู้ติดเชื้อเอชไอวี (B24) &nbsp;
                   ${renderBigChk(false)} 6. แรงงานต่างด้าว &nbsp;
                   ${renderBigChk(false)} 7. สารเสพติด/สุราเรื้อรัง<br>
@@ -3019,7 +3081,7 @@
               <tr><td style="padding:4px 6px;">2. สูบบุหรี่หรือสัมผัสควัน</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังสูบ/สัมผัส ...............................</td></tr>
               <tr><td style="padding:4px 6px;">3. ประวัติวัณโรคปอด</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
               <tr><td style="padding:4px 6px;">4. ประวัติโรคปอดอื่นๆ</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่เคย &nbsp; ${renderBigChk(false)} เคย &nbsp; ${renderBigChk(false)} ยังมีอาการอยู่ ...............................</td></tr>
-              <tr><td style="padding:4px 6px;">5. คนในบ้าน/ใกล้ชิดเป็นวัณโรค</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
+              <tr><td style="padding:4px 6px;">5. คนในบ้านหรือคนใกล้ชิดเป็นวัณโรค</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(isTbContact)} มี ระบุชื่อคนป่วยในบ้าน <span class="dotted-line" style="min-width:160px;"></span></td></tr>
               <tr><td style="padding:4px 6px;">6. ประวัติโรคประจำตัว</td><td style="padding:4px 6px;">${isActualDisease ? renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(true) + ' มี ระบุ <b>' + esc(rawRisk) + '</b>' : renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(false) + ' มี ระบุ ............................................................'}</td></tr>
               <tr><td style="padding:4px 6px;">7. ประวัติโรคมะเร็ง</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
               <tr><td style="padding:4px 6px;">8. โรคร้ายแรง/มะเร็งในครอบครัว</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
