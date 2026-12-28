@@ -3056,12 +3056,22 @@
                     &nbsp;&nbsp;<b>เบอร์โทร.</b> <span class="dotted-line" style="min-width:105px;">${esc(phoneShow)}</span>
                   </div>
                   <div style="font-size:13px; line-height:1.65; margin:2px 0;">
-                    <div style="font-size:13px; line-height:1.65; margin:2px 0;">
+                    ${(() => {
+                  const rgt = String(r[I.RIGHTS] || '').trim();
+                  const isUC = /บัตรทอง|UC|สปสช|30\s*บาท/i.test(rgt);
+                  const isGov = /เบิกได้|ข้าราชการ|กรมบัญชีกลาง|ท้องถิ่น|อปท|รัฐวิสาหกิจ/i.test(rgt);
+                  const isGovCgd = /กรมบัญชีกลาง/.test(rgt);
+                  const isGovLocal = /ท้องถิ่น|อปท/.test(rgt);
+                  const isGovState = /รัฐวิสาหกิจ/.test(rgt);
+                  const isSSS = /ประกันสังคม|ปกส|SSS/i.test(rgt);
+                  return `
+                  <div style="font-size:13px; line-height:1.65; margin:2px 0;">
                     <b>สิทธิการรักษา:</b>
-                    ${renderMiniChk(false)} 1. บัตรทอง &nbsp;
-                    ${renderMiniChk(false)} 2. เบิกได้ (${renderMiniChk(false)} กรมบัญชีกลาง ${renderMiniChk(false)} ท้องถิ่น ${renderMiniChk(false)} รัฐวิสาหกิจ) &nbsp;
-                    ${renderMiniChk(false)} 3. ประกันสังคม รพ.<span class="dotted-line" style="min-width:95px;"></span>
-                  </div>
+                    ${renderMiniChk(isUC)} 1. บัตรทอง &nbsp;
+                    ${renderMiniChk(isGov)} 2. เบิกได้ (${renderMiniChk(isGovCgd)} กรมบัญชีกลาง ${renderMiniChk(isGovLocal)} ท้องถิ่น ${renderMiniChk(isGovState)} รัฐวิสาหกิจ) &nbsp;
+                    ${renderMiniChk(isSSS)} 3. ประกันสังคม รพ.<span class="dotted-line" style="min-width:95px;"></span>
+                  </div>`;
+                })()}
                   <div>
                     <b>ที่อยู่</b> บ้านเลขที่ <span class="dotted-line" style="min-width:60px;">${esc(houseShow)}</span>
                     &nbsp;ถนน <span class="dotted-line" style="min-width:110px;">${esc(addrObj.cleanRoad)}</span>
