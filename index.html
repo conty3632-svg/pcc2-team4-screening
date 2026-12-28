@@ -3027,7 +3027,7 @@
               </tr>
               <tr>
                 <td colspan="2" style="padding:3px 7px; font-size:12.5px; line-height:1.55;">
-                  ${renderBigChk(false)} 1. ผู้สัมผัสร่วมบ้าน TB &nbsp;
+                  ${renderBigChk(/ผู้สัมผัสร่วมบ้าน|สัมผัสโรค|ผู้สัมผัส/.test(String(r[I.TB_RISK] || '')))} 1. ผู้สัมผัสร่วมบ้าน TB &nbsp;
                   ${renderBigChk(false)} 2. ผู้ติดเชื้อเอชไอวี (B24) &nbsp;
                   ${renderBigChk(false)} 6. แรงงานต่างด้าว &nbsp;
                   ${renderBigChk(false)} 7. สารเสพติด/สุราเรื้อรัง<br>
@@ -3094,7 +3094,7 @@
               return `${renderBigChk(!isContact)} ไม่มี &nbsp;&nbsp; ${renderBigChk(isContact)} มี ระบุชื่อคนป่วยในบ้าน <span class="dotted-line" style="min-width:160px;">${contactName ? '<b>' + esc(contactName) + '</b>' : ''}</span>`;
             })()
           }</td></tr>
-              <tr><td style="padding:4px 6px;">6. ประวัติโรคประจำตัว</td><td style="padding:4px 6px;">${isActualDisease ? renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(true) + ' มี ระบุ <b>' + esc(rawRisk) + '</b>' : renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(false) + ' มี ระบุ ............................................................'}</td></tr>
+              <tr><td style="padding:4px 6px;">6. ประวัติโรคประจำตัว</td><td style="padding:4px 6px;">${(isActualDisease && !/ผู้สัมผัสร่วมบ้าน|ผู้สัมผัสโรค|ผู้สัมผัส/.test(String(r[I.TB_RISK] || ''))) ? renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(true) + ' มี ระบุ <b>' + esc(rawRisk) + '</b>' : renderBigChk(false) + ' ไม่มี &nbsp;&nbsp; ' + renderBigChk(false) + ' มี ระบุ ............................................................'}</td></tr>
               <tr><td style="padding:4px 6px;">7. ประวัติโรคมะเร็ง</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
               <tr><td style="padding:4px 6px;">8. โรคร้ายแรง/มะเร็งในครอบครัว</td><td style="padding:4px 6px;">${renderBigChk(false)} ไม่มี &nbsp;&nbsp; ${renderBigChk(false)} มี ระบุ ............................................................</td></tr>
             </tbody>
